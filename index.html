@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Act&amp;Tax Professionals | Accounting, Tax, Excel &amp; AI Automation</title>
+  <meta name="description" content="Accounting, UK and Pakistan tax, company formation, outsourced accounting, Excel and Google Sheets automation, financial dashboards, ERP integration and AI-assisted finance.">
+  <style>
+:root{
+  --navy:#0B1F3A;--navy-2:#12325A;--ink:#0B1F3A;--muted:#4A6079;
+  --bg:#F6F8FB;--card:#FFFFFF;--line:#E3E9F1;--teal:#14B8A6;
+  --radius:18px;--shadow:0 6px 24px rgba(11,31,58,.08);
+}
+[data-theme="dark"]{
+  --ink:#E8EEF7;--muted:#A9B8CC;--bg:#0A1628;--card:#112340;--line:#22395C;--shadow:0 6px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#0B7C7C}
+a:hover{color:#075656}
+h1,h2,h3,h4{line-height:1.2;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5vw,58px);font-weight:800;color:#fff}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+h4{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px;color:var(--muted)}
+p{margin:0 0 1em}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+.section{padding:96px 0}
+.section.alt{background:color-mix(in srgb,var(--card) 60%,var(--bg))}
+.section-intro{color:var(--muted);max-width:720px;margin-bottom:40px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(11,31,58,.95);backdrop-filter:blur(8px)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.brand{color:#fff;font-weight:800;text-decoration:none;font-size:18px}
+.brand span{color:var(--teal)}
+.nav-links{display:flex;gap:24px}
+.nav-links a{color:#D7E2EF;text-decoration:none;font-size:15px}
+.nav-links a:hover{color:#fff}
+.theme-toggle,.menu-toggle{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:18px}
+.menu-toggle{display:none}
+
+/* Buttons */
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--teal);color:var(--navy)}
+.btn-primary:hover{color:var(--navy);background:#0FA190}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn-ghost:hover{color:#fff;border-color:#fff}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 60%,#0B5C66 100%);color:#fff;padding:110px 0 96px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.35),transparent 70%);animation:float 9s ease-in-out infinite}
+.hero .eyebrow{color:#5EEAD4}
+.lead{font-size:20px;color:#D7E2EF;max-width:760px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:70px;padding-top:34px;border-top:1px solid rgba(255,255,255,.18)}
+.stat{font-size:40px;font-weight:800;color:#fff}
+.stat small{display:block;font-size:14px;font-weight:500;color:#B9C7D9;margin-top:4px}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.check-list{list-style:none;padding:0;margin:0}
+.check-list li{padding:10px 0 10px 28px;border-bottom:1px solid var(--line);position:relative}
+.check-list li:last-child{border-bottom:none}
+.check-list li::before{content:"";position:absolute;left:2px;top:19px;width:10px;height:10px;border-radius:3px;background:var(--teal)}
+
+/* Services */
+.services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.service{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.service:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(11,31,58,.15)}
+.service .num{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.1em}
+.service h3{margin-top:6px}
+.service>p{color:var(--muted);font-size:15px}
+.service ul{list-style:none;padding:0;margin:0 0 4px}
+.service li{padding:7px 0 7px 22px;border-bottom:1px solid var(--line);position:relative;font-size:14.5px}
+.service li:last-child{border-bottom:none}
+.service li::before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.offer{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:12px;padding:12px 14px;font-size:14px;margin:16px 0 0}
+
+/* Dashboard */
+.chart-card{padding:24px}
+.chart-card canvas{width:100%;height:340px}
+
+/* Competencies */
+.comp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.comp{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);transition:transform .25s}
+.comp:hover{transform:translateY(-4px)}
+.comp h4{color:var(--navy);font-size:17px;text-transform:none;letter-spacing:0;margin:0 0 8px}
+[data-theme="dark"] .comp h4{color:#fff}
+.comp p{color:var(--muted);font-size:15px;margin:0}
+
+/* Industries */
+.tags{display:flex;flex-wrap:wrap;gap:12px}
+.tags span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;transition:background .2s,color .2s}
+.tags span:hover{background:var(--teal);color:var(--navy);border-color:var(--teal)}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.step span{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--teal);color:var(--navy);font-weight:800;margin-bottom:14px}
+.step p{color:var(--muted);font-size:15px;margin:0}
+
+/* Contact */
+.contact{background:var(--navy);color:#fff}
+.contact .eyebrow{color:#5EEAD4}
+.contact p{color:#D7E2EF}
+.contact .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none;color:#fff}
+.contact .card a{color:#fff;word-break:break-all}
+.contact .card .btn{margin-top:10px}
+.site-footer{background:#081628;color:#8FA3BC;padding:26px 0;font-size:14px}
+
+/* Reveal animation */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Responsive */
+@media (max-width:1000px){
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .services-grid,.split,.comp-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .nav-links{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;background:var(--navy);padding:18px 24px}
+  .nav-links.open{display:flex}
+  .menu-toggle{display:block}
+}
+@media (max-width:560px){
+  .steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // Mobile menu
+  const menuBtn = document.querySelector(".menu-toggle");
+  const navLinks = document.querySelector(".nav-links");
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open);
+    });
+    navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }));
+  }
+
+  // Dark / light mode, remembered on this device
+  const root = document.documentElement;
+  const themeBtn = document.querySelector(".theme-toggle");
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved) root.setAttribute("data-theme", saved);
+  } catch (e) {}
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add("visible"));
+  }
+
+  // Animated counters
+  const counters = document.querySelectorAll(".count");
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = +el.dataset.target;
+      const duration = 1400;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        el.textContent = Math.floor(p * target);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      };
+      requestAnimationFrame(step);
+      countIO.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => countIO.observe(c));
+
+  // Illustrative dashboard chart (not client data)
+  const canvas = document.getElementById("demoChart");
+  if (canvas && window.Chart) {
+    const muted = "#4A6079";
+    new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        datasets: [
+          { label: "Revenue", data: [42, 48, 52, 49, 58, 63, 61, 68, 72, 70, 78, 84], backgroundColor: "#14B8A6", borderRadius: 6 },
+          { label: "Net profit", data: [9, 11, 12, 10, 14, 16, 15, 18, 20, 19, 23, 26], backgroundColor: "#F97316", borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 1500 },
+        plugins: { legend: { labels: { color: muted } } },
+        scales: {
+          x: { ticks: { color: muted }, grid: { display: false } },
+          y: { ticks: { color: muted }, grid: { color: "rgba(127,127,127,.15)" } }
+        }
+      }
+    });
+  }
+});
+
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="#top" class="brand">Act&amp;Tax <span>Professionals</span></a>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav-links">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#dashboards">Dashboards</a>
+      <a href="#competencies">Expertise</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" aria-label="Toggle light and dark mode">&#9790;</button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="container">
+    <p class="eyebrow">Accounting &middot; Tax &middot; Excel &amp; AI Automation</p>
+    <h1>Turn your financial data into decisions.</h1>
+    <p class="lead">Results-driven accounting and tax for local and international clients. Automated reports, finance dashboards, ERP integration and AI-assisted workflows, so you can focus on growing your business while we handle the numbers.</p>
+    <div class="hero-actions">
+      <a href="#services" class="btn btn-primary">Explore services</a>
+      <a href="#contact" class="btn btn-ghost">Start a conversation</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="count" data-target="13">0</span>+<small>Years of experience</small></div>
+      <div class="stat"><span class="count" data-target="3">0</span><small>Certified platforms: Xero, QuickBooks, Wafeq</small></div>
+      <div class="stat"><span class="count" data-target="60">0</span>s<small>From Excel upload to automated dashboard</small></div>
+      <div class="stat"><span class="count" data-target="3">0</span><small>Markets: UK, Pakistan and international</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="container split">
+    <div class="reveal">
+      <p class="eyebrow">About</p>
+      <h2>Expertise that fits your market</h2>
+      <p>Act&amp;Tax Professionals is led by a results-driven Senior Accountant with 13+ years of experience in full-cycle accounting, financial reporting, and complex tax compliance, including IAS/FRS, UK VAT, and regional tax.</p>
+      <p>We are Wafeq, Xero and QuickBooks ProAdvisor certified, and use cloud accounting tools to streamline month-end close, annual accounts, and corporation tax, while strengthening internal controls.</p>
+      <p>We turn raw financial data into actionable business strategy, work across functions to improve efficiency through automation, and keep every client compliant with regulatory requirements.</p>
+      <p>Our reach is local and international, so you get expertise that fits your market, whether you operate in the UK, the US, the Middle East, or further afield.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Why work with us</h3>
+      <p>Stop spending hours building reports from scratch or updating them by hand. Our automated services and dashboards save that time, so you can focus on growing your business.</p>
+      <h4>What we deliver</h4>
+      <ul class="check-list">
+        <li>Accounting, tax, and compliance for local and international clients</li>
+        <li>Financial statements prepared from bank statements</li>
+        <li>Automated Excel and Google Sheets reports and dashboards</li>
+        <li>Finance dashboards and FP&amp;A reporting for faster decisions</li>
+        <li>AI-assisted finance and Excel workflows</li>
+        <li>ERP integration with your accounting and reporting</li>
+        <li>Dynamic dashboards, management reports and much more</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="section alt">
+  <div class="container">
+    <p class="eyebrow">Services</p>
+    <h2>What we deliver</h2>
+    <p class="section-intro">Each service has its own accent colour, so you can see where each part of your business is covered.</p>
+
+    <div class="services-grid">
+
+      <article class="service reveal" style="--accent:#2563EB">
+        <span class="num">01</span>
+        <h3>UK Accounting &amp; Taxation</h3>
+        <p>End-to-end UK company setup, bookkeeping, tax, and year-end compliance for UK and overseas businesses, filed accurately and on time with HMRC and Companies House.</p>
+        <h4>Company formation &amp; setup</h4>
+        <ul>
+          <li>UK Limited Company Formation with Companies House</li>
+          <li>Overseas Company Registration</li>
+          <li>UK Company Formation for Non-Resident Directors &amp; Shareholders</li>
+          <li>Business Bank Account Opening Assistance</li>
+          <li>Corporation Tax, VAT and PAYE Registration with HMRC</li>
+          <li>Director &amp; PSC Identity Verification and Statutory Registers</li>
+        </ul>
+        <h4>Accounting &amp; tax</h4>
+        <ul>
+          <li>Bookkeeping in Xero, QuickBooks, Excel, or any other software</li>
+          <li>Bank, credit card &amp; payment reconciliations</li>
+          <li>Corporation Tax computation &amp; CT600 filing</li>
+          <li>Quarterly VAT returns under Making Tax Digital (MTD)</li>
+          <li>Self Assessment returns for directors &amp; sole traders</li>
+          <li>Payroll, PAYE &amp; RTI submissions</li>
+          <li>Year-end accounts with Companies House (FRS 105 / FRS 102)</li>
+          <li>Dormant company accounts and Confirmation Statement (CS01) filing</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> A complete UK compliance package combining accounting, tax, and annual accounts, built around your year-end and HMRC deadlines.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#0EA5E9">
+        <span class="num">02</span>
+        <h3>International Accounting</h3>
+        <p>Multi-currency, multi-entity accounting and reporting for businesses working across borders.</p>
+        <ul>
+          <li>Bookkeeping &amp; Bank Reconciliation</li>
+          <li>Multi-Currency &amp; Multi-Entity Accounting</li>
+          <li>Financial Statements from Bank Statements (numerous projects delivered)</li>
+          <li>Management Reports, Financial Analysis &amp; Financial Modelling</li>
+          <li>Cash Flow Forecasting</li>
+          <li>Budgeting &amp; Variance Analysis</li>
+          <li>Xero, QuickBooks &amp; Wafeq Setup and Clean-up</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> An accounting, tax, or reporting setup designed around your entities, jurisdiction, and software.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#16A34A">
+        <span class="num">03</span>
+        <h3>Pakistan Taxation</h3>
+        <p>Individual and business taxation, registrations, and corporate compliance, filed accurately and on time with FBR, PSEB, and SECP.</p>
+        <ul>
+          <li>Income Tax Returns &amp; Wealth Statements for salaried individuals (FBR IRIS)</li>
+          <li>Overseas Pakistani tax returns &amp; non-resident status</li>
+          <li>Income Tax Returns for sole proprietors, AOPs &amp; companies</li>
+          <li>Sales Tax registration &amp; monthly sales tax returns</li>
+          <li>Withholding tax statements</li>
+          <li>NTN registration &amp; Active Taxpayer List (ATL) status</li>
+          <li>PSEB registration for IT companies &amp; freelancers</li>
+          <li>SECP company registration &amp; annual returns</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> A complete Pakistan tax and compliance package for individuals and businesses, handled around your filing calendar.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#0D9488">
+        <span class="num">04</span>
+        <h3>Outsourced &amp; White-Label Accounting</h3>
+        <p>Your complete finance function, or any part of it, managed by an experienced accountant, so you can focus on running the business.</p>
+        <ul>
+          <li>Full accounting outsourcing: bookkeeping, reconciliations, month-end close</li>
+          <li>Accounts payable and receivable management</li>
+          <li>Monthly management accounts and financial reporting</li>
+          <li>Payroll processing and ongoing tax compliance</li>
+          <li>Partial outsourcing: selected tasks, catch-up and clean-up, cover during leave</li>
+          <li>Independent review and quality check of in-house work</li>
+          <li>White-label support for accounting firms, delivered under your brand</li>
+          <li>Non-disclosure agreement and secure handling of client data</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> An outsourcing arrangement designed around your current team, systems, and budget, from a single task to the full finance function.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#14B8A6">
+        <span class="num">05</span>
+        <h3>Advanced Excel &amp; Automated Dashboards</h3>
+        <p>Spreadsheets that run themselves, with fewer manual steps and fewer errors.</p>
+        <ul>
+          <li>Excel task automation and automated reports</li>
+          <li>Automated dashboards from a single Excel upload, in under a minute</li>
+          <li>Dynamic dashboards</li>
+          <li>Data cleaning &amp; consolidation</li>
+          <li>Pivot table &amp; pivot analysis</li>
+          <li>Custom Excel templates &amp; one-click report templates</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> Excel tools and workflows built around your own files, processes, and reporting cycle.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#F97316">
+        <span class="num">06</span>
+        <h3>Financial Dashboards &amp; Decision Reporting</h3>
+        <p>Dashboards and reports that show performance at a glance, so leadership can see what changed, why, and what to do next.</p>
+        <ul>
+          <li><strong>P&amp;L Dashboard:</strong> revenue, gross margin, operating costs, EBITDA and net profit</li>
+          <li><strong>Revenue Performance Dashboard:</strong> revenue by product, region, customer and channel</li>
+          <li><strong>Finance Dashboards:</strong> one view of P&amp;L, cash, budget and KPI data</li>
+          <li><strong>FP&amp;A Dashboard:</strong> budget, forecast and actuals side by side</li>
+          <li><strong>Cash Flow &amp; Liquidity Dashboard:</strong> cash in, cash out and runway</li>
+          <li><strong>Budget vs Actual Dashboard:</strong> variance flags and drill-downs</li>
+          <li><strong>Sales &amp; Customer Analytics Dashboard:</strong> pipeline, concentration and retention</li>
+          <li><strong>Cost &amp; Expense Control Dashboard:</strong> spending by category, department and vendor</li>
+          <li><strong>Executive KPI Scorecard:</strong> key indicators on one page, colour-coded against targets</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> A dashboard designed around the KPIs and decisions your leadership makes, connected to your own data sources.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#6366F1">
+        <span class="num">07</span>
+        <h3>ERP &amp; Accounting Software Integration</h3>
+        <p>Accounting software and ERP installed, set up, and connected to your invoicing and tax tools, with your team trained to use it.</p>
+        <ul>
+          <li>Needs assessment and software selection: Xero, QuickBooks, Wafeq, or your chosen ERP</li>
+          <li>Installation, company setup, and user access permissions</li>
+          <li>Chart of accounts, tax codes and opening balances</li>
+          <li>Data migration from legacy systems or spreadsheets</li>
+          <li>Integration with invoicing, e-invoicing and payment platforms</li>
+          <li>Bank feeds and automated reconciliation rules</li>
+          <li>Automated sync of invoices, payments and journal entries</li>
+          <li>Hands-on staff training, user guides and post-go-live support</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> A complete setup package covering installation, integrations, reporting and staff training, designed around your systems and growth plans.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#8B5CF6">
+        <span class="num">08</span>
+        <h3>AI in Excel &amp; Accounting</h3>
+        <p>AI applied to your spreadsheets and finance work, with professional judgement kept in human hands.</p>
+        <ul>
+          <li>AI-assisted Excel workflows and AI formula &amp; macro generation</li>
+          <li>AI data cleaning &amp; classification</li>
+          <li>AI-generated insights &amp; summaries</li>
+          <li>Natural-language questions on your data</li>
+          <li>AI finance dashboards and AI management reports</li>
+          <li>AI bank statement categorisation and AI variance commentary</li>
+          <li>Invoice &amp; document data extraction</li>
+          <li>AI forecasting &amp; scenario planning</li>
+          <li>AI-powered Excel training</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> AI tools and training tailored to your team's spreadsheets, systems and skill level.</p>
+      </article>
+
+      <article class="service reveal" style="--accent:#F59E0B">
+        <span class="num">09</span>
+        <h3>Google Sheets &amp; Apps Script</h3>
+        <p>Custom automation for Google Workspace, from auto-replies to scheduled reports.</p>
+        <ul>
+          <li>Automatic email replies</li>
+          <li>Workflow automation</li>
+          <li>Scheduled automated reports</li>
+          <li>Form-to-sheet workflows &amp; approvals</li>
+        </ul>
+        <p class="offer"><strong>Custom offer:</strong> Apps Script automation built around your Google Workspace processes.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="dashboards" class="section">
+  <div class="container">
+    <p class="eyebrow">Live preview</p>
+    <h2>Financial performance, at a glance</h2>
+    <p class="section-intro">A sample of the kind of dashboard we build. The numbers are illustrative only and are not client data.</p>
+    <div class="card chart-card reveal">
+      <canvas id="demoChart" role="img" aria-label="Sample revenue and net profit chart by month"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="competencies" class="section alt">
+  <div class="container">
+    <p class="eyebrow">Core competencies</p>
+    <h2>What we bring to every engagement</h2>
+    <div class="comp-grid">
+      <div class="comp reveal"><h4>Accounting &amp; Tax</h4><p>Accounting and taxation (UK, international and local), corporation tax, UK VAT returns, and Xero, QuickBooks, Wafeq or any other accounting software.</p></div>
+      <div class="comp reveal"><h4>Reporting &amp; Analysis</h4><p>Financial reporting and analysis, modelling and forecasting, budget-to-actual variance analysis, and data analysis in Excel and Power BI.</p></div>
+      <div class="comp reveal"><h4>Reconciliation &amp; Close</h4><p>General ledger reconciliation against subledgers, bank and third-party records, plus monthly and year-end close with accruals, prepayments and audit-ready trial balances.</p></div>
+      <div class="comp reveal"><h4>Fixed Assets</h4><p>Fixed asset register reconciliation, physical verification and tagging, capitalisation and depreciation review under IAS 16.</p></div>
+      <div class="comp reveal"><h4>Inventory</h4><p>Stock count reconciliation and inventory valuation at the lower of cost and net realisable value under IAS 2, with provisions for obsolete stock.</p></div>
+      <div class="comp reveal"><h4>Systems &amp; Automation</h4><p>Advanced Excel and dashboard automation, Google Sheets and Apps Script, ERP implementation, data migration and validation, and AI in finance and Excel.</p></div>
+      <div class="comp reveal"><h4>ERP Modules</h4><p>Day-to-day use of Oracle Fusion and Oracle EBS modules (GL, Fixed Assets, Inventory, AP and AR) for journals, reports and reconciliations, with basic SAP knowledge.</p></div>
+      <div class="comp reveal"><h4>Engagement</h4><p>Confidential, secure data handling, agreed monthly deliverables and deadlines, and work carried out in your existing software.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="industries" class="section">
+  <div class="container">
+    <p class="eyebrow">Industries served</p>
+    <h2>Businesses we work with</h2>
+    <div class="tags">
+      <span>Accounting firms (outsourced support)</span><span>Automobile</span><span>Construction</span>
+      <span>Event organisers</span><span>Freelancers and sole traders</span><span>IT sector and software development</span>
+      <span>Professional services</span><span>Property agents</span><span>Repair and maintenance</span>
+      <span>Retail and e-commerce</span><span>Small and medium businesses</span><span>Startups</span>
+      <span>Transportation</span><span>Travel, hospitality and bakeries</span>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="section alt">
+  <div class="container">
+    <p class="eyebrow">Pricing</p>
+    <h2>Pay only for the work you need</h2>
+    <p class="section-intro">Every engagement is quoted on its scope.</p>
+    <div class="steps">
+      <div class="step reveal"><h3>Fixed fee</h3><p>One-off projects such as company formation, annual accounts, tax returns, dashboards and software setup.</p></div>
+      <div class="step reveal"><h3>Monthly retainer</h3><p>Ongoing bookkeeping, VAT, payroll, outsourced accounting and white-label support.</p></div>
+      <div class="step reveal"><h3>Hourly rate</h3><p>Advisory work, training, reviews and ad hoc tasks.</p></div>
+      <div class="step reveal"><h3>Bundled packages</h3><p>Several services combined under one agreed price.</p></div>
+    </div>
+    <div class="card reveal" style="margin-top:24px">
+      <h3>What affects the price</h3>
+      <ul class="check-list">
+        <li>Number of monthly transactions and bank accounts</li>
+        <li>Number of entities, currencies and jurisdictions</li>
+        <li>Condition of existing records, including any backlog or clean-up work</li>
+        <li>Required deadlines and turnaround time</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="process" class="section">
+  <div class="container">
+    <p class="eyebrow">How to get started</p>
+    <h2>Three simple steps</h2>
+    <div class="steps">
+      <div class="step reveal"><span>1</span><h3>Send your requirements</h3><p>Share a short description and any relevant files.</p></div>
+      <div class="step reveal"><span>2</span><h3>Receive your quote</h3><p>You get a proposed scope, timeline and written quote.</p></div>
+      <div class="step reveal"><span>3</span><h3>Start the work</h3><p>Confirm the engagement, and work begins on the agreed date.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section contact">
+  <div class="container split">
+    <div class="reveal">
+      <p class="eyebrow">Contact us</p>
+      <h2>Let your numbers work for your growth</h2>
+      <p>Share a short description of your requirements to receive a clear scope, timeline and written quote.</p>
+    </div>
+    <div class="card reveal">
+      <p><strong>Email</strong><br><a href="mailto:actandtaxprofessionals@gmail.com">actandtaxprofessionals@gmail.com</a></p>
+      <p><strong>Phone / WhatsApp</strong><br><a href="https://wa.me/923315430149" target="_blank" rel="noopener">+92 331 5430 149</a></p>
+      <p><strong>LinkedIn</strong><br><a href="https://linkedin.com/company/act-tax-professionals" target="_blank" rel="noopener">linkedin.com/company/act-tax-professionals</a></p>
+      <p><strong>YouTube</strong><br><a href="https://www.youtube.com/@AccountingTaxProfessional" target="_blank" rel="noopener">@AccountingTaxProfessional</a></p>
+      <a href="mailto:actandtaxprofessionals@gmail.com?subject=Project%20enquiry" class="btn btn-primary">Send an enquiry</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>&copy; 2026 Act&amp;Tax Professionals. All rights reserved. Confidential, secure data handling.</span>
+  </div>
+</footer>
+
+</body>
+</html>
