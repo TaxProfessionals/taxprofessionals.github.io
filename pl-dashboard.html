@@ -58,12 +58,6 @@
 <header>
   <div class="hwrap">
     <div class="brand">P&amp;L Dashboard <span>| Financial Performance</span></div>
-    <div class="hright">
-      <span id="status">Loaded: sample data</span>
-      <button class="btn ghost" id="resetBtn" type="button">Reset to sample</button>
-      <label class="btn" for="file">&#8593; Upload CSV / Excel</label>
-      <input id="file" type="file" accept=".csv,.xlsx,.xls" hidden>
-    </div>
   </div>
 </header>
 
@@ -180,7 +174,7 @@ function setData(records, label){
   fillSelect('fQuarter', uniq(DATA,'quarter'));
   fillSelect('fRegion', uniq(DATA,'region'));
   fillSelect('fProduct', uniq(DATA,'product'));
-  $('status').textContent = 'Loaded: ' + label + ' (' + DATA.length.toLocaleString() + ' rows)';
+  const st = $('status'); if (st) st.textContent = 'Loaded: ' + label + ' (' + DATA.length.toLocaleString() + ' rows)';
   render();
 }
 
@@ -305,10 +299,10 @@ async function handleFile(file){
   }
 }
 
-$('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+if ($('file')) $('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
 ['fMonth','fQuarter','fRegion','fProduct'].forEach(id => $(id).addEventListener('change', render));
 $('clearBtn').addEventListener('click', () => { ['fMonth','fQuarter','fRegion','fProduct'].forEach(id => $(id).value=''); render(); });
-$('resetBtn').addEventListener('click', () => { ['fMonth','fQuarter','fRegion','fProduct'].forEach(id => $(id).value=''); loadSample(); showMsg('Sample data restored.', 'ok'); });
+if ($('resetBtn')) $('resetBtn').addEventListener('click', () => { ['fMonth','fQuarter','fRegion','fProduct'].forEach(id => $(id).value=''); loadSample(); showMsg('Sample data restored.', 'ok'); });
 let dragDepth = 0;
 window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').style.display='flex'; });
 window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $('drop').style.display='none'; } });
