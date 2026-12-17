@@ -171,6 +171,12 @@ p{margin:0 0 1em}
 .dash-ready p:last-child{margin-bottom:0}
 .visitor-line{margin:14px 0 0}
 .visitor-line img{display:inline-block;vertical-align:middle}
+
+.price-group{font-weight:500;margin:12px 0 6px;color:var(--text-primary)}
+.price-list{list-style:none;padding:0;margin:0}
+.price-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.price-list li strong{color:var(--text-accent)}
+.price-note{font-size:13px;color:var(--text-muted);margin:12px 0 0}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script>
@@ -618,6 +624,23 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="step reveal"><h3>Hourly rate</h3><p>Advisory work, training, reviews and ad hoc tasks.</p></div>
       <div class="step reveal"><h3>Bundled packages</h3><p>Several services combined under one agreed price.</p></div>
     </div>
+    <div class="card reveal" style="margin-top:24px">
+      <h3>Starting prices</h3>
+      <p class="price-group">Accounting</p>
+      <ul class="price-list">
+        <li><span>Bookkeeping</span><strong>$65</strong></li>
+        <li><span>VAT</span><strong>$50</strong></li>
+        <li><span>Year end</span><strong>$230</strong></li>
+        <li><span>Dormant account</span><strong>$100</strong></li>
+      </ul>
+      <p class="price-group">Excel</p>
+      <ul class="price-list">
+        <li><span>Automated reports and Excel</span><strong>$80</strong></li>
+        <li><span>Automated finance dashboards</span><strong>$250</strong></li>
+      </ul>
+      <p class="price-note">Starting prices. Every engagement is confirmed with a written quote.</p>
+    </div>
+
     <div class="card reveal" style="margin-top:24px">
       <h3>What affects the price</h3>
       <ul class="check-list">
