@@ -173,13 +173,18 @@ p{margin:0 0 1em}
 .visitor-line img{display:inline-block;vertical-align:middle}
 
 
-.price-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:24px}
-.price-box{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px}
-.price-box h3{margin:0 0 6px;font-size:16px;font-weight:500}
 .price-list{list-style:none;padding:0;margin:0}
 .price-list li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:0.5px solid var(--border);font-size:14px}
 .price-list li strong{color:var(--text-accent);font-weight:500;white-space:nowrap}
 .price-note{font-size:13px;color:var(--text-muted);margin:10px 0 0}
+.price-tabs{margin-top:24px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;max-width:560px}
+.price-title{font-size:16px;font-weight:500;margin:0 0 10px}
+.ptab-bar{display:flex;gap:4px;border-bottom:0.5px solid var(--border);margin-bottom:6px}
+.ptab{background:none;border:0;padding:8px 12px;font-size:14px;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.ptab.active{color:var(--text-primary);font-weight:500;border-bottom-color:#0D9488}
+.ptab:focus-visible{outline:3px solid #0D9488;outline-offset:2px}
+.price-tabs .price-list li{font-size:14px}
+.price-tabs .price-note{margin-top:10px}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script>
@@ -627,9 +632,13 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="step reveal"><h3>Hourly rate</h3><p>Advisory work, training, reviews and ad hoc tasks.</p></div>
       <div class="step reveal"><h3>Bundled packages</h3><p>Several services combined under one agreed price.</p></div>
     </div>
-    <div class="price-boxes reveal">
-      <div class="price-box">
-        <h3>Accounting</h3>
+    <div class="price-tabs reveal">
+      <p class="price-title">Starting prices</p>
+      <div class="ptab-bar" role="tablist">
+        <button type="button" role="tab" class="ptab active" aria-selected="true" aria-controls="ptab-acc" data-tab="ptab-acc">Accounting</button>
+        <button type="button" role="tab" class="ptab" aria-selected="false" aria-controls="ptab-xl" data-tab="ptab-xl">Excel</button>
+      </div>
+      <div class="ptab-panel" id="ptab-acc" role="tabpanel">
         <ul class="price-list">
           <li><span>Bookkeeping</span><strong>$65</strong></li>
           <li><span>VAT</span><strong>$50</strong></li>
@@ -637,15 +646,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <li><span>Dormant account</span><strong>$100</strong></li>
         </ul>
       </div>
-      <div class="price-box">
-        <h3>Excel</h3>
+      <div class="ptab-panel" id="ptab-xl" role="tabpanel" hidden>
         <ul class="price-list">
           <li><span>Automated reports and Excel</span><strong>$80</strong></li>
           <li><span>Automated finance dashboards</span><strong>$250</strong></li>
         </ul>
       </div>
+      <p class="price-note">These are starting prices. Every engagement is confirmed with a written quote.</p>
     </div>
-    <p class="price-note">Starting prices. Every engagement is confirmed with a written quote.</p>
 
     <div class="card reveal" style="margin-top:24px">
       <h3>What affects the price</h3>
@@ -736,6 +744,18 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.textContent = open ? 'Show less' : '... See more (' + hidden + ' more)';
     });
     card.appendChild(btn);
+  });
+})();
+</script>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.ptab');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){x.classList.remove('active');x.setAttribute('aria-selected','false');});
+      t.classList.add('active');t.setAttribute('aria-selected','true');
+      document.querySelectorAll('.ptab-panel').forEach(function(p){p.hidden = (p.id !== t.getAttribute('data-tab'));});
+    });
   });
 })();
 </script>
