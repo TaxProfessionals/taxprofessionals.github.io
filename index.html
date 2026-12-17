@@ -177,9 +177,11 @@ p{margin:0 0 1em}
 .price-list li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:0.5px solid var(--border);font-size:14px}
 .price-list li strong{color:var(--text-accent);font-weight:500;white-space:nowrap}
 .price-note{font-size:13px;color:var(--text-muted);margin:10px 0 0}
-.price-tabs{margin-top:24px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;max-width:560px}
+.price-tabs{margin-top:24px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;max-width:760px}
 .price-title{font-size:16px;font-weight:500;margin:0 0 10px}
 .price-sec{margin-top:14px}
+.price-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.price-cols .price-sec{margin-top:0}
 .price-head{font-size:15px;font-weight:700;margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid}
 .price-sec-acc .price-head{color:#0F766E;border-bottom-color:#0F766E}
 .price-sec-xl .price-head{color:#1D4ED8;border-bottom-color:#1D4ED8}
@@ -635,6 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="price-tabs reveal">
       <p class="price-title">Starting prices</p>
+      <div class="price-cols">
       <div class="price-sec price-sec-acc">
         <h3 class="price-head">Accounting</h3>
         <table class="price-table">
@@ -644,12 +647,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr><td>Dormant account</td><td>$100</td></tr>
         </table>
       </div>
+      </div>
       <div class="price-sec price-sec-xl">
         <h3 class="price-head">Excel</h3>
         <table class="price-table">
           <tr><td>Automated reports and Excel</td><td>$80</td></tr>
           <tr><td>Automated finance dashboards</td><td>$250</td></tr>
         </table>
+      </div>
       </div>
       <p class="price-note">These are starting prices. Every engagement is confirmed with a written quote.</p>
     </div>
