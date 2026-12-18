@@ -767,8 +767,8 @@ document.addEventListener("DOMContentLoaded", () => {
 (function(){
   document.querySelectorAll('article.service').forEach(function(card){
     var items = card.querySelectorAll('li');
-    if (items.length <= 7) return;
-    items.forEach(function(li, k){ if (k >= 7) li.classList.add('svc-more'); });
+    if (items.length <= 6) return;
+    items.forEach(function(li, k){ if (k >= 6) li.classList.add('svc-more'); });
     card.querySelectorAll('ul').forEach(function(ul){
       var lis = ul.querySelectorAll('li');
       var allHidden = lis.length && Array.prototype.every.call(lis, function(l){ return l.classList.contains('svc-more'); });
