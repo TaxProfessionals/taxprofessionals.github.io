@@ -228,21 +228,6 @@ p{margin:0 0 1em}
 .affects-card .check-list li{padding:9px 0 9px 30px;border-bottom:none;position:relative;text-align:left;list-style:none}
 .affects-card .check-list li::before{content:"\2713";position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:50%;background:#CCFBF1;color:#0F766E;font-size:12px;font-weight:700;line-height:20px;text-align:center;display:block}
 @media (max-width:820px){.price-layout{grid-template-columns:1fr}}
-/* v9 launch offer and filled pricing headers */
-.px-offer{background:color-mix(in srgb,#14B8A6 12%,transparent);border:1px solid #14B8A6;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px}
-.px-offer strong{color:#0F766E}
-[data-theme="dark"] .px-offer strong{color:#5EEAD4}
-.px-offer span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
-.px-table{border:1px solid var(--line)}
-.px-table th.px-acc{background:#0F766E;color:#fff;border:1px solid #0F766E}
-.px-table th.px-xl{background:#1D4ED8;color:#fff;border:1px solid #1D4ED8}
-.px-table th.px-tp{background:#6D28D9;color:#fff;border:1px solid #6D28D9}
-.px-table td{border:1px solid var(--line)}
-.px-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--card) 50%,var(--bg))}
-.px-was{color:var(--muted);text-decoration:line-through;font-weight:500;font-size:13px}
-.px-now{color:#0F766E;font-weight:700}
-[data-theme="dark"] .px-now{color:#5EEAD4}
-.px-tpl{margin-top:18px}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script>
@@ -361,7 +346,9 @@ document.addEventListener("DOMContentLoaded", () => {
       <a href="#services">Services</a>
       <a href="#dashboards">Dashboards</a>
       <a href="#competencies">Expertise</a>
+      <a href="#reviews">Reviews</a>
       <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </nav>
     <button class="theme-toggle" aria-label="Toggle light and dark mode">&#9790;</button>
@@ -384,6 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="stat"><span class="count" data-target="60">0</span>s<small>From Excel upload to automated dashboard</small></div>
       <div class="stat"><span class="count" data-target="3">0</span><small>Markets: UK, Pakistan and international</small></div>
     </div>
+    <p class="fv-proof"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span><strong>5.0</strong> on Fiverr</span> <span><strong>27</strong> orders completed</span> <span><strong>18</strong> five-star reviews</span> <a href="https://www.fiverr.com/actprofessional" target="_blank" rel="noopener" style="color:#5EEAD4">See our Fiverr profile</a></p>
     <p class="visitor-line"><img src="https://hits.sh/taxprofessionals.github.io/portfolio.svg?style=flat-square&amp;label=portfolio%20visitors&amp;color=0d9488" alt="Portfolio visitor count" loading="lazy" height="20"></p>
     <svg class="hero-art" viewBox="0 0 1100 150" preserveAspectRatio="none" aria-hidden="true">
       <g fill="#14B8A6" opacity=".55">
@@ -415,10 +403,9 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="reveal">
       <p class="eyebrow">About</p>
       <h2>Expertise that fits your market</h2>
-      <p>Act&amp;Tax Professionals is led by a results-driven Senior Accountant with 13+ years of experience in full-cycle accounting, financial reporting, and complex tax compliance, including IAS/FRS, UK VAT, and regional tax.</p>
-      <p>We are Wafeq, Xero and QuickBooks ProAdvisor certified, and use cloud accounting tools to streamline month-end close, annual accounts, and corporation tax, while strengthening internal controls.</p>
-      <p>We turn raw financial data into actionable business strategy, work across functions to improve efficiency through automation, and keep every client compliant with regulatory requirements.</p>
-      <p>Our reach is local and international, so you get expertise that fits your market, whether you operate in the UK, the US, the Middle East, or further afield.</p>
+      <div class="about-photo"><img src="profile-photo.jpg" alt="Siraj Ul Haq, founder of Act&amp;Tax Professionals" width="132" height="132"><div><p class="nm">Siraj Ul Haq</p><p class="rl">Founder, Act&amp;Tax Professionals</p></div></div>
+      <p>Accounting, tax and Excel work that is accurate, organized and easy to act on. Good books and correct tax filings save money and stress. Act&amp;Tax Professionals provides accounting and taxation support for local and international clients, backed by hands-on spreadsheet skill that turns raw figures into clear decisions.</p>
+      <p>With our help, you turn raw financial data into actionable business strategy. We work across functions to improve efficiency through automation and ensure regulatory compliance. Our services are quick, efficient and reliable, and we guide you toward better business progress.</p>
     </div>
     <div class="card reveal">
       <h3>Why work with us</h3>
@@ -607,6 +594,29 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </section>
 
+<section id="reviews" class="section">
+  <div class="container">
+    <p class="eyebrow">Client reviews</p>
+    <h2>Rated 5.0 by clients on Fiverr</h2>
+    <p class="section-intro">Real reviews from our Fiverr profile, shown as written.</p>
+    <div class="proof-stats">
+      <div class="proof-stat"><b>27</b><span>Orders completed</span></div>
+      <div class="proof-stat"><b>5.0 &#9733;</b><span>Average rating</span></div>
+      <div class="proof-stat"><b>18</b><span>Five-star reviews</span></div>
+      <div class="proof-stat"><b>1 hr</b><span>Average response time</span></div>
+    </div>
+    <div class="reviews-grid">
+      <article class="review reveal"><span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><q>the best of the best will use again amazing</q><span class="who">ampcreditrepair &middot; United States &middot; Financial Analytics</span></article>
+      <article class="review reveal"><span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><q>Definitely will work with them again. Very Prompt</q><span class="who">brownhal07 &middot; United States &middot; Financial Analytics</span></article>
+      <article class="review reveal"><span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><q>Awesome service!! Thanks for the help</q><span class="who">jan291985 &middot; United States &middot; Budgeting &amp; Forecasting</span></article>
+      <article class="review reveal"><span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><q>I put him thru hell and back and he got the job done.</q><span class="who">johnnguyen76 &middot; United States &middot; Financial Analytics</span></article>
+      <article class="review reveal"><span class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><q>Good job, project completed as expected.</q><span class="who">joseph00us &middot; United States &middot; Financial Modeling</span></article>
+    </div>
+    <div class="dash-proof reveal"><strong>Dynamic dashboards delivered:</strong> custom Excel financial models with automated dashboards, P&amp;L, balance sheet and budgeting projects completed for US clients on Fiverr.</div>
+    <p style="margin-top:18px"><a class="btn btn-primary" href="https://www.fiverr.com/actprofessional" target="_blank" rel="noopener">Read all reviews on Fiverr</a></p>
+  </div>
+</section>
+
 <section id="dashboards" class="section">
   <div class="container">
     <p class="eyebrow">Live dashboard</p>
@@ -694,7 +704,6 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="price-layout">
       <div class="price-left">
       <div class="px-wrap reveal">
-      <div class="px-offer"><strong>Launch offer: 20% off every service fee.</strong><span>The prices below already include the 20% reduction.</span></div>
       <p class="px-title">Starting prices</p>
       <table class="px-table">
         <thead>
@@ -704,24 +713,13 @@ document.addEventListener("DOMContentLoaded", () => {
           </tr>
         </thead>
         <tbody>
-          <tr><td>Bookkeeping</td><td class="px-p"><span class="px-was">$65</span> <span class="px-now">$52</span></td><td class="px-sep">Automated reports and Excel</td><td class="px-p"><span class="px-was">$80</span> <span class="px-now">$64</span></td></tr>
-          <tr><td>VAT</td><td class="px-p"><span class="px-was">$50</span> <span class="px-now">$40</span></td><td class="px-sep">Automated finance dashboards</td><td class="px-p"><span class="px-was">$250</span> <span class="px-now">$200</span></td></tr>
-          <tr><td>Year end</td><td class="px-p"><span class="px-was">$230</span> <span class="px-now">$184</span></td><td class="px-sep">Google Sheets automation</td><td class="px-p"><span class="px-now">$120</span></td></tr>
-          <tr><td>Dormant account</td><td class="px-p"><span class="px-was">$100</span> <span class="px-now">$80</span></td><td class="px-sep">VBA macros and custom work</td><td class="px-p"><span class="px-now">20% off</span></td></tr>
+          <tr><td>Bookkeeping</td><td class="px-p">$65</td><td class="px-sep">Automated reports and Excel</td><td class="px-p">$80</td></tr>
+          <tr><td>VAT</td><td class="px-p">$50</td><td class="px-sep">Automated finance dashboards</td><td class="px-p">$250</td></tr>
+          <tr><td>Year end</td><td class="px-p">$230</td><td class="px-sep"></td><td class="px-p"></td></tr>
+          <tr><td>Dormant account</td><td class="px-p">$100</td><td class="px-sep"></td><td class="px-p"></td></tr>
         </tbody>
       </table>
       <p class="price-note">These are starting prices. Every engagement is confirmed with a written quote.</p>
-      <div class="px-tpl">
-      <p class="px-title">Ready-made templates</p>
-      <table class="px-table">
-        <thead><tr><th colspan="2" class="px-tp">Templates</th></tr></thead>
-        <tbody>
-          <tr><td>P&amp;L Dashboard &mdash; Financial Performance</td><td class="px-p"><span class="px-now">$14.99</span></td></tr>
-          <tr><td>Revenue Performance Dashboard</td><td class="px-p"><span class="px-now">$19.99</span></td></tr>
-        </tbody>
-      </table>
-      <p class="price-note">Template prices are launch prices and are not subject to the 20% service discount.</p>
-      </div>
     </div>
       </div>
       <div class="price-right">
@@ -753,6 +751,18 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </section>
 
+<section id="faq" class="section alt faq">
+  <div class="container">
+    <p class="eyebrow">FAQ</p>
+    <h2>Questions clients ask before ordering</h2>
+      <details><summary>How quickly can you deliver?</summary><p>Most quotes are sent within 24 hours. Financial statements can be ready in as little as 24 hours, and monthly bookkeeping, VAT returns and dashboards follow the timeline agreed in your written quote. Urgent work can be prioritised.</p></details>
+      <details><summary>How experienced are you?</summary><p>More than 13 years of hands-on accounting experience supporting a UK accounting practice, covering bookkeeping, MTD VAT returns, year-end statutory accounts, CT600 and HMRC filings. Xero Advisor and QuickBooks certified.</p></details>
+      <details><summary>Do you work with international clients?</summary><p>Yes. We support clients in the UK, the US, Pakistan and the Middle East, and adapt to your local tax rules, currency and reporting standards.</p></details>
+      <details><summary>Which software do you use?</summary><p>Xero, QuickBooks, Wafeq, Excel and Google Sheets. Dashboards can be built in Excel or Google Sheets, depending on what your team already uses.</p></details>
+      <details><summary>How do I pay and place an order?</summary><p>You can order a fixed-price gig on Fiverr, or request a quote and we agree the scope and payment terms in writing before work starts.</p></details>
+  </div>
+</section>
+
 <section id="contact" class="section contact">
   <div class="container split">
     <div class="reveal">
@@ -760,6 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <h2>Let your numbers work for your growth</h2>
       <p>Share a short description of your requirements to receive a clear scope, timeline and written quote.</p>
       <div class="quote-note"><h3>Receive your quote</h3><p>You get a proposed scope, timeline and written quote within 24 hours.</p></div>
+      <div class="quote-form-box"><h3>Request a quote online</h3><p>Fill in a 2-minute form with your services, monthly transactions and deadline.</p><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfCuUsPcHckVRoaIuh-9I5KNZ_ofRIYr_gH1shLpiLnVDVbNA/viewform" target="_blank" rel="noopener">Open the quote request form</a></div>
     </div>
     <div class="card reveal">
       <p><strong>Email</strong><br><a href="mailto:actandtaxprofessionals@gmail.com">actandtaxprofessionals@gmail.com</a></p>
@@ -790,6 +801,31 @@ document.addEventListener("DOMContentLoaded", () => {
 .wa-float{position:static;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .2s}
 .wa-float:hover{transform:scale(1.08)}
 .wa-float:focus-visible{outline:3px solid #0D9488;outline-offset:3px}
+
+/* preview additions */
+.preview-bar{background:#FAEEDA;color:#633806;text-align:center;font-size:14px;padding:8px 12px;font-weight:600}
+.fv-proof{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:22px;font-size:15px;color:#D7E2EF}
+.fv-proof strong{color:#fff}
+.fv-proof .stars{color:#FBBF24;letter-spacing:2px}
+.about-photo{display:flex;align-items:center;gap:18px;margin:6px 0 20px}
+.about-photo img{width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid var(--teal)}
+.about-photo .nm{font-weight:700;font-size:18px;margin:0}
+.about-photo .rl{color:var(--teal);font-size:14px;margin:2px 0 0}
+.proof-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.proof-stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.proof-stat b{display:block;font-size:28px;color:var(--ink)}
+.proof-stat span{font-size:13px;color:var(--muted)}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.review{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.review .stars{color:#F59E0B;letter-spacing:2px}
+.review q{font-size:15px;line-height:1.55;color:var(--ink)}
+.review .who{font-size:13px;color:var(--muted);margin-top:auto}
+.dash-proof{margin-top:20px;padding:16px 18px;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,var(--card));border:1px solid color-mix(in srgb,var(--teal) 35%,var(--line))}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;font-size:16px}
+.faq details p{margin:10px 0 0;color:var(--muted)}
+.quote-form-box{margin-top:20px;padding:18px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+@media (max-width:820px){.proof-stats{grid-template-columns:1fr 1fr}.about-photo img{width:104px;height:104px}}
 </style>
 
 <script>
