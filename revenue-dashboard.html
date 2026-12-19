@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Performance Dashboard · FP&amp;A Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --bg:#f3f6fa;--card:#ffffff;--ink:#0b1f3a;--ink2:#44556e;--ink3:#7b8aa0;--line:#e1e7ef;--line2:#eef2f7;
+  --c25:#0b3d66;--c24:#9fb3c8;--pos:#12845a;--neg:#c93c32;--gold:#d19a1a;--accent:#0f9d9a;
+  --hdr1:#071a2e;--hdr2:#0b3d66;--pill:#eef4f8;--hover:#f5f8fc;
+  --shadow:0 1px 2px rgba(11,31,58,.04),0 6px 18px rgba(11,31,58,.06);
+  --insight1:#e8f3f3;--insight2:#f6fbfb;--insightLine:#c6e4e3;
+}
+[data-theme=dark]{
+  --bg:#0a1220;--card:#111c2e;--ink:#e6edf7;--ink2:#a7b6cc;--ink3:#73839c;--line:#1f2e45;--line2:#182639;
+  --c25:#5aa9e6;--c24:#4b5f7c;--pos:#3ccf91;--neg:#ff6b61;--gold:#f2c14e;--accent:#2ec4b6;
+  --hdr1:#050b15;--hdr2:#10243d;--pill:#16253b;--hover:#14233a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  --insight1:#122238;--insight2:#0f1d31;--insightLine:#24405f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--pos);font-weight:600}.dn{color:var(--neg);font-weight:600}
+button{font-family:inherit}
+
+/* ---------- header ---------- */
+header{background:linear-gradient(120deg,var(--hdr1) 0%,var(--hdr2) 100%);color:#fff;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid var(--accent)}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7ddcd6);display:grid;place-items:center;color:#06263a;font-weight:800;font-size:18px;box-shadow:0 4px 14px rgba(15,157,154,.35)}
+header h1{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
+header p{margin:3px 0 0;font-size:12.5px;color:#b9c9de}
+.hdr-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.07);color:#fff;padding:8px 13px;border-radius:7px;font-size:13px;cursor:pointer;font-weight:550;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.btn:hover{background:rgba(255,255,255,.17)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04262a}
+.btn.primary:hover{background:#5fd6cf}
+.btn.icon{padding:8px 11px;font-size:15px}
+.src{font-size:12px;color:#b9c9de;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+main{padding:20px 28px 40px;max-width:1640px;margin:0 auto}
+
+/* ---------- filters ---------- */
+.filters{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:600;gap:4px}
+select,input[type=number]{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--card);min-width:128px}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.presets{display:flex;flex-direction:column;gap:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:600}
+.presets .chips{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.presets button{border:0;background:var(--card);color:var(--ink2);padding:6px 10px;font-size:12px;cursor:pointer;font-weight:600;border-right:1px solid var(--line)}
+.presets button:last-child{border-right:0}
+.presets button.on{background:var(--c25);color:#fff}
+.filters .reset{margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink2);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.filters .reset:hover{background:var(--hover)}
+
+.msg{display:none;border-radius:8px;margin-bottom:14px;font-size:13px;padding:10px 14px;border:1px solid}
+.msg.show{display:block}
+.msg.err{background:#fdecea;border-color:#f3b8b2;color:#8c1d14}
+.msg.warn{background:#fff6e0;border-color:#f1d68a;color:#7a5200}
+[data-theme=dark] .msg.err{background:#3a1816;border-color:#6b2a25;color:#ffb4ac}
+[data-theme=dark] .msg.warn{background:#382b10;border-color:#6b5320;color:#ffd98a}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c25)}
+.kpi.k24::before{background:var(--c24)}
+.kpi.kg::before{background:var(--pos)}
+.kpi.kt::before{background:var(--gold)}
+.kpi .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:600}
+.kpi .val{font-size:24px;font-weight:680;margin-top:6px;letter-spacing:-.02em}
+.kpi .sub{font-size:11.5px;color:var(--ink2);margin-top:3px;min-height:15px}
+.kpi .spark{width:100%;height:34px;margin-top:6px;display:block}
+
+/* ---------- insight ---------- */
+.insight{background:linear-gradient(90deg,var(--insight1),var(--insight2));border:1px solid var(--insightLine);border-radius:12px;padding:12px 18px;margin-bottom:16px;font-size:13.5px;color:var(--ink);line-height:1.6}
+.insight .ins-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:4px}
+.insight ul{margin:0;padding-left:18px}
+.insight b{color:var(--ink)}
+
+/* ---------- grid & cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0;font-size:14px;font-weight:650}
+.card .desc{font-size:12px;color:var(--ink3);margin:2px 0 10px}
+.card-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-shrink:0}
+.seg button{border:0;background:var(--card);color:var(--ink2);padding:5px 10px;font-size:12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--c25);color:#fff}
+.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}.span5{grid-column:span 5}.span7{grid-column:span 7}
+.ch{position:relative;height:290px}
+.ch.sm{height:260px}
+.mix{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mix .ch{height:240px}
+.mix h4{margin:0 0 4px;font-size:12px;color:var(--ink2);font-weight:600}
+.hint{font-size:11px;color:var(--ink3);margin-top:6px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:right;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+th:first-child,td:first-child{text-align:left}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--ink)}
+th.sorted{color:var(--c25)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:var(--pill);font-weight:600}
+tfoot td{font-weight:650;border-top:1.5px solid var(--ink3);border-bottom:0}
+.bar{display:inline-block;height:7px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.heat td{text-align:center;font-weight:600;min-width:66px}
+.heat td:first-child{text-align:left;font-weight:600;background:transparent}
+.heat tbody tr:hover td:not(:first-child){outline:1px solid var(--ink3);outline-offset:-1px}
+
+/* ---------- scenario ---------- */
+.scen{display:grid;grid-template-columns:300px 1fr 1fr;gap:18px}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.ctrl .row{display:flex;flex-direction:column;gap:5px}
+.ctrl .row .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);font-weight:600}
+.ctrl .row .top span.v{color:var(--c25);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--c25)}
+.shift{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shift select{min-width:0;width:100%}
+.small{font-size:11.5px;color:var(--ink3);line-height:1.45}
+.scen-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.sk{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--hover)}
+.sk .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:600}
+.sk .val{font-size:19px;font-weight:680;margin-top:4px}
+.sk.wide{grid-column:span 2}
+.btn-sm{background:none;border:1px solid var(--line);color:var(--ink2);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.btn-sm:hover{background:var(--hover)}
+
+.method{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.method code{background:var(--pill);padding:1px 5px;border-radius:4px;font-size:11.5px}
+.drop{position:fixed;inset:0;background:rgba(7,26,46,.85);color:#fff;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:600;z-index:99;border:4px dashed rgba(255,255,255,.6)}
+footer{text-align:center;color:var(--ink3);font-size:11.5px;padding:12px 0 24px}
+
+@media(max-width:1300px){.kpis{grid-template-columns:repeat(3,1fr)}.scen{grid-template-columns:1fr 1fr}.scen .ctrl{grid-column:span 2}}
+@media(max-width:980px){.span8,.span4,.span6,.span5,.span7,.span12{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}.scen{grid-template-columns:1fr}.scen .ctrl{grid-column:auto}main{padding:16px}}
+@media print{
+  header .hdr-actions,.filters,.seg,.btn,.btn-sm,.drop,.hint{display:none!important}
+  body{background:#fff;color:#000}
+  :root,[data-theme=dark]{--card:#fff;--bg:#fff;--ink:#0b1f3a;--ink2:#44556e;--ink3:#7b8aa0;--line:#dde3ec;--line2:#eef2f7;--hover:#fff;--pill:#fff}
+  .card,.kpi,.insight{box-shadow:none;break-inside:avoid}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="drop" id="drop">Drop a CSV to load it</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">▲</div>
+    <div>
+      <h1>Revenue Performance Dashboard</h1>
+      <p>What drives revenue growth? · FY2025 vs FY2024 · Price / volume bridge · Target tracking · Scenario modelling</p>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <button class="btn icon" id="themeBtn" title="Toggle light / dark theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <div class="msg" id="msg"></div>
+
+  <section class="filters">
+    <label>Region<select id="fRegion"></select></label>
+    <label>Product<select id="fProduct"></select></label>
+    <label>Channel<select id="fChannel"></select></label>
+    <label>From<select id="fFrom"></select></label>
+    <label>To<select id="fTo"></select></label>
+    <div class="presets"><span>Period</span>
+      <div class="chips" id="presets">
+        <button data-p="FY" class="on">FY</button><button data-p="H1">H1</button><button data-p="H2">H2</button><button data-p="Q4">Q4</button><button data-p="L3M">Last 3M</button>
+      </div>
+    </div>
+    <label>FY25 target ($)<input type="number" id="fTarget" min="0" step="100000" placeholder="e.g. 20000000"></label>
+    <button class="reset" id="fReset">Clear filters</button>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lbl">Revenue 2025</div><div class="val num" id="kR25">–</div><div class="sub" id="kR25s"></div><svg class="spark" id="spR25" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
+    <div class="kpi k24"><div class="lbl">Revenue 2024</div><div class="val num" id="kR24">–</div><div class="sub" id="kR24s"></div><svg class="spark" id="spR24" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
+    <div class="kpi kg"><div class="lbl">YoY growth</div><div class="val num" id="kYoY">–</div><div class="sub" id="kYoYs"></div><svg class="spark" id="spYoY" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
+    <div class="kpi"><div class="lbl">Avg order value</div><div class="val num" id="kAOV">–</div><div class="sub" id="kAOVs"></div><svg class="spark" id="spAOV" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
+    <div class="kpi"><div class="lbl">Units sold</div><div class="val num" id="kU">–</div><div class="sub" id="kUs"></div><svg class="spark" id="spU" viewBox="0 0 120 34" preserveAspectRatio="none"></svg></div>
+    <div class="kpi kt"><div class="lbl">Target attainment</div><div class="val num" id="kTgt">–</div><div class="sub" id="kTgts"></div></div>
+  </section>
+
+  <div class="insight"><div class="ins-title">Key takeaways · update with filters</div><ul id="insight"></ul></div>
+
+  <div class="grid">
+    <div class="card span8">
+      <div class="card-hd"><div><h3>Revenue trend (monthly)</h3><div class="desc">2025 vs 2024 revenue with YoY growth bars · dashed line = scenario projection</div></div></div>
+      <div class="ch"><canvas id="cTrend"></canvas></div>
+    </div>
+    <div class="card span4">
+      <div class="card-hd"><div><h3>Growth bridge</h3><div class="desc">2024 → 2025: volume, price, residual</div></div></div>
+      <div class="ch"><canvas id="cWaterfall"></canvas></div>
+    </div>
+
+    <div class="card span5">
+      <div class="card-hd"><div><h3>Revenue by region</h3><div class="desc">Click a bar to filter the whole dashboard to that region</div></div></div>
+      <div class="ch"><canvas id="cRegion"></canvas></div>
+    </div>
+    <div class="card span7">
+      <div class="card-hd">
+        <div><h3>Revenue by product / channel</h3><div class="desc">2025 vs 2024 with YoY % · click a bar to filter</div></div>
+        <div class="seg" id="pcSeg"><button data-k="product" class="on">Product</button><button data-k="channel">Channel</button><button data-k="pxc">Product × Channel</button></div>
+      </div>
+      <div class="ch"><canvas id="cPC"></canvas></div>
+    </div>
+
+    <div class="card span12">
+      <div class="card-hd">
+        <div><h3>Regional growth heatmap</h3><div class="desc">Region × month · green = growth, red = decline · switch between YoY % and Δ revenue</div></div>
+        <div class="seg" id="hmSeg"><button data-k="yoy" class="on">YoY %</button><button data-k="delta">Δ Revenue</button></div>
+      </div>
+      <div class="tbl-wrap"><table class="heat" id="heat"></table></div>
+    </div>
+
+    <div class="card span6">
+      <div class="card-hd"><div><h3>Channel &amp; product mix</h3><div class="desc">Share of revenue, 2024 vs 2025 (pp shift in tooltip)</div></div></div>
+      <div class="mix">
+        <div><h4>Channel mix</h4><div class="ch"><canvas id="cMixCh"></canvas></div></div>
+        <div><h4>Product mix</h4><div class="ch"><canvas id="cMixPr"></canvas></div></div>
+      </div>
+    </div>
+    <div class="card span6">
+      <div class="card-hd">
+        <div><h3>Growth drivers by segment</h3><div class="desc">Click a column header to sort · click a row to filter</div></div>
+        <div class="seg" id="dtSeg"><button data-k="region" class="on">Region</button><button data-k="product">Product</button><button data-k="channel">Channel</button></div>
+      </div>
+      <div class="tbl-wrap"><table id="drvTbl"></table></div>
+    </div>
+
+    <div class="card span12">
+      <div class="card-hd">
+        <div><h3>Scenario panel</h3><div class="desc">Stress-test 2025 actuals for the current filter: adjust volume, price and channel mix</div></div>
+        <button class="btn-sm" id="scReset">Reset scenario</button>
+      </div>
+      <div class="scen">
+        <div class="ctrl">
+          <div class="row"><div class="top">Volume change <span class="v" id="vVol">0.0%</span></div><input type="range" id="sVol" min="-30" max="30" step="0.5" value="0"></div>
+          <div class="row"><div class="top">Price (AOV) change <span class="v" id="vPrice">0.0%</span></div><input type="range" id="sPrice" min="-20" max="20" step="0.5" value="0"></div>
+          <div class="row"><div class="top">Channel shift <span class="v" id="vShift">0%</span></div>
+            <div class="shift"><select id="sFrom"></select><select id="sTo"></select></div>
+            <input type="range" id="sShift" min="0" max="50" step="1" value="0">
+            <div class="small">Moves the selected % of units from the <i>from</i> channel to the <i>to</i> channel within each month × region × product, re-priced at the destination channel's AOV.</div>
+          </div>
+        </div>
+        <div class="scen-kpis">
+          <div class="sk wide"><div class="lbl">Scenario revenue 2025</div><div class="val num" id="scRev">–</div></div>
+          <div class="sk"><div class="lbl">Δ vs 2025 actual</div><div class="val num" id="scD25">–</div></div>
+          <div class="sk"><div class="lbl">Scenario YoY vs 2024</div><div class="val num" id="scYoY">–</div></div>
+          <div class="sk"><div class="lbl">Scenario units</div><div class="val num" id="scU">–</div></div>
+          <div class="sk"><div class="lbl">Scenario AOV</div><div class="val num" id="scAOV">–</div></div>
+        </div>
+        <div><div class="ch sm"><canvas id="cScen"></canvas></div></div>
+      </div>
+      <div class="method">
+        <b>Method.</b> Per row: <code>Volume = (Units₂₅ − Units₂₄) × AOV₂₄</code> · <code>Price = (AOV₂₅ − AOV₂₄) × Units₂₄</code> · <code>Residual = ΔRevenue − Volume − Price</code> (volume × price interaction plus rounding). Effects are summed bottom-up, so cross-segment mix shifts appear inside volume. YoY = Revenue₂₅ / Revenue₂₄ − 1. Target attainment is prorated by the number of months in the selected period. Scenario bridge: volume = R₂₅·v, price = R₂₅·p, interaction = R₂₅·v·p, channel shift = remainder.
+      </div>
+    </div>
+  </div>
+</main>
+<footer>Fully client-side · data never leaves your browser · Chart.js + PapaParse · Data check: <span id="dq">–</span></footer>
+
+<script id="sampleCsv" type="text/csv">month,region,product,channel,units_2025,aov_2025,revenue_2025,units_2024,aov_2024,revenue_2024
+2025-01,North America,Product A,Direct,2332,388.09,905025.88,2055,382.8,786654
+2025-01,North America,Product A,Online,2101,403.54,847837.54,1794,406.24,728794.56
+2025-01,North America,Product A,Partner,1633,395.84,646406.72,1474,390.22,575184.28
+2025-01,North America,Product B,Direct,1399,962.98,1347209.02,1343,974.97,1309384.71
+2025-01,North America,Product B,Online,1261,1005.15,1267494.15,1085,1020.08,1106786.8
+2025-01,North America,Product B,Partner,979,932.37,912790.23,866,904.64,783418.24
+2025-01,North America,Product C,Direct,934,276.17,257942.78,904,280.45,253526.8
+2025-01,North America,Product C,Online,841,275.33,231552.53,735,280.19,205939.65
+2025-01,North America,Product C,Partner,654,284.08,185788.32,579,288.29,166919.91
+2025-01,Europe,Product A,Direct,1696,417.66,708351.36,1531,425.88,652022.28
+2025-01,Europe,Product A,Online,1527,375.44,573296.88,1442,371.67,535948.14
+2025-01,Europe,Product A,Partner,1189,416.79,495563.31,1094,408.58,446986.52
+2025-01,Europe,Product B,Direct,1018,931.31,948073.58,952,917.32,873288.64
+2025-01,Europe,Product B,Online,916,976.37,894354.92,827,962.23,795764.21
+2025-01,Europe,Product B,Partner,712,907.65,646246.8,674,913.1,615429.4
+2025-01,Europe,Product C,Direct,679,279.24,189603.96,660,277.89,183407.4
+2025-01,Europe,Product C,Online,612,278.67,170546.04,600,270.65,162390
+2025-01,Europe,Product C,Partner,476,275.74,131252.24,409,275.32,112605.88
+2025-01,Asia,Product A,Direct,1908,411.66,785447.28,1841,418.95,771286.95
+2025-01,Asia,Product A,Online,1718,403.51,693230.18,1557,409.28,637248.96
+2025-01,Asia,Product A,Partner,1336,408.22,545268,1241,404.5,502187
+2025-01,Asia,Product B,Direct,1123,945.6,1062009,1055,940.15,991258
+2025-01,Asia,Product B,Online,1011,988.33,999681,948,978.4,927043
+2025-01,Asia,Product B,Partner,785,921.44,723330,732,912.75,667854
+2025-01,Asia,Product C,Direct,748,277.85,207832,720,275.9,198648
+2025-01,Asia,Product C,Online,673,276.4,185987,628,272.15,170850
+2025-01,Asia,Product C,Partner,524,280.12,146783,487,278.55,135673
+2025-02,North America,Product A,Direct,2022,381.7,771797.4,1796,378.55,679875.8
+2025-02,North America,Product A,Online,1835,395.88,726439.8,1556,400.04,622462.24
+2025-02,North America,Product A,Partner,1469,403.67,592991.23,1310,390.21,511175.1
+2025-02,North America,Product B,Direct,1242,976.9,1213309.8,1175,959.01,1126836.75
+2025-02,North America,Product B,Online,1086,1023.25,1111249.5,968,1035.97,1002818.96
+2025-02,North America,Product B,Partner,864,920.45,795268.8,756,895.92,677315.52
+2025-02,North America,Product C,Direct,844,279.72,236083.68,770,284.15,218795.5
+2025-02,North America,Product C,Online,739,270.49,199892.11,621,280.61,174258.81
+2025-02,North America,Product C,Partner,587,288,169056,509,286.91,146037.19
+2025-02,Europe,Product A,Direct,1500,420.94,631410,1349,429.6,579530.4
+2025-02,Europe,Product A,Online,1383,374.69,518196.27,1224,367.08,449305.92
+2025-02,Europe,Product A,Partner,1043,410.57,428224.51,967,410.11,396576.37
+2025-02,Europe,Product B,Direct,912,927.19,845597.28,814,908.96,739893.44
+2025-02,Europe,Product B,Online,783,967.7,757709.1,712,976.97,695602.64
+2025-02,Europe,Product B,Partner,644,896.49,577339.56,599,916.11,548749.89
+2025-02,Europe,Product C,Direct,592,277.17,164084.64,561,283.23,158892.03
+2025-02,Europe,Product C,Online,526,283.37,149052.62,532,269.92,143597.44
+2025-02,Europe,Product C,Partner,424,273.61,116010.64,348,275.42,95846.16
+2025-02,Asia,Product A,Direct,1640,407.44,668201.6,1612,422.27,680699.24
+2025-02,Asia,Product A,Online,1511,398.82,602617.02,1332,412.46,549396.72
+2025-02,Asia,Product A,Partner,1203,413.4,497320.2,1092,409.99,447709.08
+2025-02,Asia,Product B,Direct,982,932.48,915695.36,897,941.65,844660.05
+2025-02,Asia,Product B,Online,898,1007.62,904842.76,821,988.07,811205.47
+2025-02,Asia,Product B,Partner,688,904.69,622426.72,621,924.64,574201.44
+2025-02,Asia,Product C,Direct,677,281.18,190358.86,614,274.65,168635.1
+2025-02,Asia,Product C,Online,585,276.29,161629.65,558,276.65,154370.7
+2025-02,Asia,Product C,Partner,453,278.06,125961.18,424,275.92,116990.08
+2025-03,North America,Product A,Direct,2203,380.52,838285.56,1928,380.76,734105.28
+2025-03,North America,Product A,Online,1993,399.58,796362.94,1678,409.5,687141
+2025-03,North America,Product A,Partner,1556,397.48,618478.88,1349,388.34,523870.66
+2025-03,North America,Product B,Direct,1323,979.77,1296235.71,1229,991.38,1218406.02
+2025-03,North America,Product B,Online,1230,1008.02,1239864.6,1035,1000.71,1035734.85
+2025-03,North America,Product B,Partner,916,933.9,855452.4,805,921,741405
+2025-03,North America,Product C,Direct,913,278.46,254233.98,857,278.31,238511.67
+2025-03,North America,Product C,Online,802,277.37,222450.74,665,278.39,185129.35
+2025-03,North America,Product C,Partner,620,287.11,178008.2,554,282.97,156765.38
+2025-03,Europe,Product A,Direct,1619,414.37,670865.03,1436,428.74,615670.64
+2025-03,Europe,Product A,Online,1448,371.76,538308.48,1359,371.76,505221.84
+2025-03,Europe,Product A,Partner,1098,422.53,463937.94,1032,415.18,428465.76
+2025-03,Europe,Product B,Direct,981,932.69,914968.89,912,935.04,852756.48
+2025-03,Europe,Product B,Online,877,987.49,866028.73,749,963.91,721968.59
+2025-03,Europe,Product B,Partner,681,898.56,611919.36,636,895.72,569677.92
+2025-03,Europe,Product C,Direct,662,278.66,184472.92,608,278.73,169467.84
+2025-03,Europe,Product C,Online,584,273.44,159688.96,555,271.62,150749.1
+2025-03,Europe,Product C,Partner,441,271.78,119854.98,371,272.64,101149.44
+2025-03,Asia,Product A,Direct,1789,412.66,738248.74,1705,426.91,727881.55
+2025-03,Asia,Product A,Online,1649,405.1,668009.9,1436,412.56,592436.16
+2025-03,Asia,Product A,Partner,1252,415,519580,1181,405.39,478765.59
+2025-03,Asia,Product B,Direct,1077,955,1028535,986,931.78,918735.08
+2025-03,Asia,Product B,Online,940,977.79,919122.6,861,972.23,837090.03
+2025-03,Asia,Product B,Partner,743,931.7,692253.1,687,924.7,635268.9
+2025-03,Asia,Product C,Direct,702,279.99,196552.98,667,274.29,182951.43
+2025-03,Asia,Product C,Online,648,276.66,179275.68,593,274.16,162576.88
+2025-03,Asia,Product C,Partner,491,283.51,139203.41,465,281.84,131055.6
+2025-04,North America,Product A,Direct,2457,382.84,940637.88,2087,383.05,799425.35
+2025-04,North America,Product A,Online,2190,395.61,866385.9,1805,398.97,720140.85
+2025-04,North America,Product A,Partner,1715,391.53,671473.95,1479,397.62,588079.98
+2025-04,North America,Product B,Direct,1456,967.03,1407995.68,1325,974.96,1291822
+2025-04,North America,Product B,Online,1304,1022.39,1333196.56,1072,1005.94,1078367.68
+2025-04,North America,Product B,Partner,1028,949.81,976404.68,889,890.85,791965.65
+2025-04,North America,Product C,Direct,946,279.33,264246.18,933,284.64,265569.12
+2025-04,North America,Product C,Online,885,270.83,239684.55,750,285.01,213757.5
+2025-04,North America,Product C,Partner,679,284.94,193474.26,599,291.31,174494.69
+2025-04,Europe,Product A,Direct,1774,416.75,739314.5,1573,421.42,662893.66
+2025-04,Europe,Product A,Online,1573,376.88,592832.24,1434,366.55,525632.7
+2025-04,Europe,Product A,Partner,1219,410.77,500728.63,1124,411.61,462649.64
+2025-04,Europe,Product B,Direct,1031,921.26,949819.06,938,928.89,871298.82
+2025-04,Europe,Product B,Online,971,972.45,944248.95,832,947.74,788519.68
+2025-04,Europe,Product B,Partner,716,920.03,658741.48,671,911.22,611428.62
+2025-04,Europe,Product C,Direct,703,277.73,195244.19,675,275.62,186043.5
+2025-04,Europe,Product C,Online,620,283.81,175962.2,616,265.78,163720.48
+2025-04,Europe,Product C,Partner,501,272.25,136397.25,408,273.43,111559.44
+2025-04,Asia,Product A,Direct,2015,416.67,839590.05,1855,411.4,763147
+2025-04,Asia,Product A,Online,1800,402.49,724482,1610,401.76,646833.6
+2025-04,Asia,Product A,Partner,1392,401.55,558957.6,1271,400.89,509531.19
+2025-04,Asia,Product B,Direct,1140,959.21,1093499.4,1078,923.64,995683.92
+2025-04,Asia,Product B,Online,1061,975.67,1035185.87,942,987.68,930394.56
+2025-04,Asia,Product B,Partner,793,917.33,727442.69,761,922.23,701817.03
+2025-04,Asia,Product C,Direct,768,278,213504,737,272.55,200869.35
+2025-04,Asia,Product C,Online,675,276.51,186644.25,640,277.52,177612.8
+2025-04,Asia,Product C,Partner,531,278.82,148053.42,503,279.49,140583.47
+2025-05,North America,Product A,Direct,2484,394.75,980559,2237,385.29,861893.73
+2025-05,North America,Product A,Online,2289,411.6,942152.4,1884,401.47,756369.48
+2025-05,North America,Product A,Partner,1792,396.61,710725.12,1524,383.63,584652.12
+2025-05,North America,Product B,Direct,1530,977.27,1495223.1,1436,985.5,1415178
+2025-05,North America,Product B,Online,1358,1015.5,1379049,1124,1005.57,1130260.68
+2025-05,North America,Product B,Partner,1049,932.8,978507.2,905,894.51,809531.55
+2025-05,North America,Product C,Direct,981,271.05,265900.05,973,278.83,271301.59
+2025-05,North America,Product C,Online,907,274.7,249152.9,795,278.98,221789.1
+2025-05,North America,Product C,Partner,708,288.33,204137.64,605,289.42,175099.1
+2025-05,Europe,Product A,Direct,1794,417.98,749856.12,1594,425.44,678151.36
+2025-05,Europe,Product A,Online,1626,382.85,622514.1,1521,375.72,571470.12
+2025-05,Europe,Product A,Partner,1322,417.82,552358.04,1182,405,478710
+2025-05,Europe,Product B,Direct,1092,945.99,1033021.08,1014,907.22,919921.08
+2025-05,Europe,Product B,Online,992,968.85,961099.2,902,956.22,862510.44
+2025-05,Europe,Product B,Partner,752,915.16,688200.32,727,931,676837
+2025-05,Europe,Product C,Direct,736,281.09,206882.24,686,281.33,192992.38
+2025-05,Europe,Product C,Online,657,277.09,182048.13,651,274.43,178653.93
+2025-05,Europe,Product C,Partner,520,273.46,142199.2,436,271.51,118378.36
+2025-05,Asia,Product A,Direct,2017,404.25,815372.25,1979,413.89,819088.31
+2025-05,Asia,Product A,Online,1889,403.15,761550.35,1665,412.68,687112.2
+2025-05,Asia,Product A,Partner,1410,400.85,565198.5,1320,408.21,538837.2
+2025-05,Asia,Product B,Direct,1239,939.34,1163842.26,1110,958.69,1064145.9
+2025-05,Asia,Product B,Online,1078,999.82,1077805.96,988,995.09,983148.92
+2025-05,Asia,Product B,Partner,838,914.75,766560.5,766,926.43,709645.38
+2025-05,Asia,Product C,Direct,822,275.6,226543.2,770,274.47,211341.9
+2025-05,Asia,Product C,Online,708,271.36,192122.88,681,272.41,185511.21
+2025-05,Asia,Product C,Partner,564,284.64,160536.96,513,282.56,144953.28
+2025-06,North America,Product A,Direct,2554,386.87,988065.98,2259,378.06,854037.54
+2025-06,North America,Product A,Online,2409,400.32,964370.88,2032,403.62,820155.84
+2025-06,North America,Product A,Partner,1840,389.55,716772,1579,394.84,623452.36
+2025-06,North America,Product B,Direct,1532,977.84,1498050.88,1497,980.69,1468092.93
+2025-06,North America,Product B,Online,1405,994.8,1397694,1162,1013.12,1177245.44
+2025-06,North America,Product B,Partner,1115,929.86,1036793.9,934,889.1,830419.4
+2025-06,North America,Product C,Direct,1050,276.95,290797.5,985,275.54,271406.9
+2025-06,North America,Product C,Online,963,270.55,260539.65,832,282.61,235131.52
+2025-06,North America,Product C,Partner,749,287.2,215112.8,627,289.12,181278.24
+2025-06,Europe,Product A,Direct,1857,418.6,777340.2,1698,429.08,728577.84
+2025-06,Europe,Product A,Online,1706,370.94,632823.64,1597,372.93,595569.21
+2025-06,Europe,Product A,Partner,1364,423.78,578035.92,1190,401.81,478153.9
+2025-06,Europe,Product B,Direct,1139,944.68,1075990.52,1071,921.68,987119.28
+2025-06,Europe,Product B,Online,1032,969.96,1000998.72,925,974.15,901088.75
+2025-06,Europe,Product B,Partner,811,916.73,743468.03,734,911.38,668952.92
+2025-06,Europe,Product C,Direct,770,277.88,213967.6,719,274.32,197236.08
+2025-06,Europe,Product C,Online,700,278.64,195048,654,269.56,176292.24
+2025-06,Europe,Product C,Partner,528,276.3,145886.4,462,273.82,126504.84
+2025-06,Asia,Product A,Direct,2139,408.28,873310.92,2040,417.16,851006.4
+2025-06,Asia,Product A,Online,1924,397.78,765328.72,1684,411.45,692881.8
+2025-06,Asia,Product A,Partner,1541,402.76,620653.16,1381,410.82,567342.42
+2025-06,Asia,Product B,Direct,1266,942.04,1192622.64,1168,936.47,1093796.96
+2025-06,Asia,Product B,Online,1149,989.86,1137349.14,1027,981.64,1008144.28
+2025-06,Asia,Product B,Partner,901,903.28,813855.28,812,898.62,729679.44
+2025-06,Asia,Product C,Direct,849,273.7,232371.3,801,280.56,224728.56
+2025-06,Asia,Product C,Online,742,280.23,207930.66,680,276.59,188081.2
+2025-06,Asia,Product C,Partner,577,275.97,159234.69,543,278.11,151013.73
+2025-07,North America,Product A,Direct,2441,382.6,933926.6,2176,377.1,820569.6
+2025-07,North America,Product A,Online,2184,407.42,889805.28,1893,414.3,784269.9
+2025-07,North America,Product A,Partner,1696,401.7,681283.2,1523,392.01,597031.23
+2025-07,North America,Product B,Direct,1503,981.08,1474563.24,1377,976.57,1344736.89
+2025-07,North America,Product B,Online,1293,1003.2,1297137.6,1101,1033.82,1138235.82
+2025-07,North America,Product B,Partner,1001,942.78,943722.78,905,889.93,805386.65
+2025-07,North America,Product C,Direct,989,279.88,276801.32,930,283.97,264092.1
+2025-07,North America,Product C,Online,881,275.65,242847.65,759,277.13,210341.67
+2025-07,North America,Product C,Partner,704,287.87,202660.48,590,292.51,172580.9
+2025-07,Europe,Product A,Direct,1808,421.63,762307.04,1577,425.71,671344.67
+2025-07,Europe,Product A,Online,1590,379.69,603707.1,1464,366.74,536907.36
+2025-07,Europe,Product A,Partner,1285,411.05,528199.25,1111,410.55,456121.05
+2025-07,Europe,Product B,Direct,1071,932.61,998825.31,1001,903.4,904303.4
+2025-07,Europe,Product B,Online,952,962.63,916423.76,850,964.86,820131
+2025-07,Europe,Product B,Partner,748,916.29,685384.92,694,914.12,634399.28
+2025-07,Europe,Product C,Direct,711,278.04,197686.44,690,276.07,190488.3
+2025-07,Europe,Product C,Online,652,278.06,181295.12,612,271.69,166274.28
+2025-07,Europe,Product C,Partner,498,280.05,139464.9,432,276.75,119556
+2025-07,Asia,Product A,Direct,2007,403.91,810647.37,1859,422.92,786208.28
+2025-07,Asia,Product A,Online,1777,400.06,710906.62,1574,406.27,639468.98
+2025-07,Asia,Product A,Partner,1366,406.76,555634.16,1265,399.48,505342.2
+2025-07,Asia,Product B,Direct,1206,945.83,1140670.98,1074,947.9,1018044.6
+2025-07,Asia,Product B,Online,1089,992.28,1080592.92,995,976.46,971577.7
+2025-07,Asia,Product B,Partner,841,928.84,781154.44,775,917.75,711256.25
+2025-07,Asia,Product C,Direct,777,278.39,216309.03,734,276.09,202650.06
+2025-07,Asia,Product C,Online,702,276.51,194110.02,634,270.79,171680.86
+2025-07,Asia,Product C,Partner,558,278.1,155179.8,500,283.52,141760
+2025-08,North America,Product A,Direct,2458,390.11,958890.38,2173,380.16,826087.68
+2025-08,North America,Product A,Online,2210,404.51,893967.1,1930,409.82,790952.6
+2025-08,North America,Product A,Partner,1796,399.05,716693.8,1527,391.3,597515.1
+2025-08,North America,Product B,Direct,1467,955.17,1401234.39,1433,991.91,1421407.03
+2025-08,North America,Product B,Online,1363,1005.57,1370591.91,1168,1006.97,1176140.96
+2025-08,North America,Product B,Partner,1067,915.2,976518.4,928,896.82,832248.96
+2025-08,North America,Product C,Direct,1004,276.01,277114.04,962,279.22,268609.64
+2025-08,North America,Product C,Online,877,271.96,238508.92,752,278.79,209650.08
+2025-08,North America,Product C,Partner,720,284.45,204804,626,288.94,180876.44
+2025-08,Europe,Product A,Direct,1778,422.54,751276.12,1563,431.74,674809.62
+2025-08,Europe,Product A,Online,1653,370.44,612337.32,1549,377.95,585444.55
+2025-08,Europe,Product A,Partner,1280,417.36,534220.8,1145,405.09,463828.05
+2025-08,Europe,Product B,Direct,1079,948.31,1023226.49,987,906.86,895070.82
+2025-08,Europe,Product B,Online,1003,962.34,965227.02,880,943.13,829954.4
+2025-08,Europe,Product B,Partner,777,899.8,699144.6,712,896.39,638229.68
+2025-08,Europe,Product C,Direct,736,273.88,201575.68,703,278.54,195813.62
+2025-08,Europe,Product C,Online,665,277.77,184717.05,639,266.41,170235.99
+2025-08,Europe,Product C,Partner,516,272.91,140821.56,428,271.4,116159.2
+2025-08,Asia,Product A,Direct,1995,418.34,834588.3,1892,414.5,784234
+2025-08,Asia,Product A,Online,1868,409.03,764068.04,1654,413.63,684144.02
+2025-08,Asia,Product A,Partner,1444,404.18,583635.92,1325,399.69,529589.25
+2025-08,Asia,Product B,Direct,1236,941.95,1164250.2,1082,930.23,1006508.86
+2025-08,Asia,Product B,Online,1106,1006.17,1112824.02,986,974.53,960886.58
+2025-08,Asia,Product B,Partner,816,939.63,766738.08,789,930.3,734006.7
+2025-08,Asia,Product C,Direct,795,281.1,223474.5,751,273.59,205466.09
+2025-08,Asia,Product C,Online,711,275.08,195581.88,644,273.85,176359.4
+2025-08,Asia,Product C,Partner,549,280.14,153796.86,514,280.52,144187.28
+2025-09,North America,Product A,Direct,2630,389.35,1023990.5,2232,384.1,857311.2
+2025-09,North America,Product A,Online,2446,406.62,994592.52,1949,411.13,801292.37
+2025-09,North America,Product A,Partner,1812,399.13,723223.56,1621,397.95,645076.95
+2025-09,North America,Product B,Direct,1576,948.02,1494079.52,1534,964.81,1480018.54
+2025-09,North America,Product B,Online,1438,990.63,1424525.94,1237,1003.01,1240723.37
+2025-09,North America,Product B,Partner,1083,922.37,998926.71,954,908.8,866995.2
+2025-09,North America,Product C,Direct,1033,281.66,290954.78,991,284.62,282058.42
+2025-09,North America,Product C,Online,963,271.14,261107.82,806,275.97,222431.82
+2025-09,North America,Product C,Partner,727,289.07,210153.89,630,293.01,184596.3
+2025-09,Europe,Product A,Direct,1932,420.01,811459.32,1659,432.25,717102.75
+2025-09,Europe,Product A,Online,1771,371.84,658528.64,1560,375.34,585530.4
+2025-09,Europe,Product A,Partner,1365,424.56,579524.4,1185,400.96,475137.6
+2025-09,Europe,Product B,Direct,1178,924.16,1088660.48,1072,908.27,973665.44
+2025-09,Europe,Product B,Online,1022,972.36,993751.92,902,973.63,878214.26
+2025-09,Europe,Product B,Partner,815,897.27,731275.05,749,921.62,690293.38
+2025-09,Europe,Product C,Direct,756,279.24,211105.44,746,274.04,204433.84
+2025-09,Europe,Product C,Online,718,283.5,203553,682,274.53,187229.46
+2025-09,Europe,Product C,Partner,545,276.29,150578.05,452,275.17,124376.84
+2025-09,Asia,Product A,Direct,2173,413.27,898035.71,2006,417.45,837404.7
+2025-09,Asia,Product A,Online,1926,400.2,770785.2,1753,416.86,730755.58
+2025-09,Asia,Product A,Partner,1527,403.02,615411.54,1346,410.02,551886.92
+2025-09,Asia,Product B,Direct,1296,927.65,1202234.4,1166,949.61,1107245.26
+2025-09,Asia,Product B,Online,1142,987.61,1127850.62,1055,983.74,1037845.7
+2025-09,Asia,Product B,Partner,885,938.42,830501.7,798,896.22,715183.56
+2025-09,Asia,Product C,Direct,833,276.82,230591.06,788,275.93,217432.84
+2025-09,Asia,Product C,Online,764,281.31,214920.84,713,276.6,197215.8
+2025-09,Asia,Product C,Partner,582,281.05,163571.1,553,276.98,153169.94
+2025-10,North America,Product A,Direct,2735,387.4,1059539,2366,389.08,920563.28
+2025-10,North America,Product A,Online,2524,399.79,1009069.96,2079,400.44,832514.76
+2025-10,North America,Product A,Partner,1874,402.67,754603.58,1700,391.81,666077
+2025-10,North America,Product B,Direct,1635,965.97,1579360.95,1540,972.27,1497295.8
+2025-10,North America,Product B,Online,1506,1001.11,1507671.66,1218,1031.84,1256781.12
+2025-10,North America,Product B,Partner,1171,914.97,1071429.87,1024,918,940032
+2025-10,North America,Product C,Direct,1126,275.38,310077.88,1026,281.71,289034.46
+2025-10,North America,Product C,Online,970,274.34,266109.8,848,279.28,236829.44
+2025-10,North America,Product C,Partner,763,282.78,215761.14,667,287.83,191982.61
+2025-10,Europe,Product A,Direct,2010,424.39,853023.9,1770,424.37,751134.9
+2025-10,Europe,Product A,Online,1839,368.05,676843.95,1621,374.22,606610.62
+2025-10,Europe,Product A,Partner,1379,418.59,577235.61,1262,407.25,513949.5
+2025-10,Europe,Product B,Direct,1210,923.56,1117507.6,1102,901.31,993243.62
+2025-10,Europe,Product B,Online,1059,969.05,1026223.95,946,978.95,926086.7
+2025-10,Europe,Product B,Partner,816,914.35,746109.6,771,904.81,697608.51
+2025-10,Europe,Product C,Direct,819,280.32,229582.08,779,281.98,219662.42
+2025-10,Europe,Product C,Online,701,279.76,196111.76,686,275.01,188656.86
+2025-10,Europe,Product C,Partner,546,273,149058,458,279.18,127864.44
+2025-10,Asia,Product A,Direct,2212,407.17,900660.04,2146,418.73,898594.58
+2025-10,Asia,Product A,Online,1997,395.56,789933.32,1782,406.92,725131.44
+2025-10,Asia,Product A,Partner,1561,411.34,642101.74,1415,400.69,566976.35
+2025-10,Asia,Product B,Direct,1362,948.38,1291693.56,1238,945.06,1169984.28
+2025-10,Asia,Product B,Online,1189,987.25,1173840.25,1063,988.93,1051232.59
+2025-10,Asia,Product B,Partner,906,939.6,851277.6,866,910.51,788501.66
+2025-10,Asia,Product C,Direct,882,274.35,241976.7,818,272.91,223240.38
+2025-10,Asia,Product C,Online,796,274.27,218318.92,739,273.44,202072.16
+2025-10,Asia,Product C,Partner,623,281.67,175480.41,574,281.64,161661.36
+2025-11,North America,Product A,Direct,3125,388.68,1214625,2736,382.04,1045261.44
+2025-11,North America,Product A,Online,2921,399.15,1165917.15,2333,405.97,947128.01
+2025-11,North America,Product A,Partner,2238,403.33,902652.54,1884,395.55,745216.2
+2025-11,North America,Product B,Direct,1839,968.05,1780243.95,1712,962.58,1647936.96
+2025-11,North America,Product B,Online,1699,1016.16,1726455.84,1444,1012.58,1462165.52
+2025-11,North America,Product B,Partner,1327,944.22,1252979.94,1148,891.38,1023304.24
+2025-11,North America,Product C,Direct,1264,280.49,354539.36,1190,284.1,338079
+2025-11,North America,Product C,Online,1169,273.88,320165.72,945,279.94,264543.3
+2025-11,North America,Product C,Partner,865,281.69,243661.85,735,286.73,210746.55
+2025-11,Europe,Product A,Direct,2309,411.19,949437.71,2014,426.17,858306.38
+2025-11,Europe,Product A,Online,2041,375.38,766150.58,1850,370.26,684981
+2025-11,Europe,Product A,Partner,1577,409.75,646175.75,1423,413.44,588325.12
+2025-11,Europe,Product B,Direct,1414,929.26,1313973.64,1216,904.08,1099361.28
+2025-11,Europe,Product B,Online,1272,985.94,1254115.68,1055,943.56,995455.8
+2025-11,Europe,Product B,Partner,970,913.11,885716.7,896,914.43,819329.28
+2025-11,Europe,Product C,Direct,920,280.61,258161.2,859,280.38,240846.42
+2025-11,Europe,Product C,Online,842,280.7,236349.4,777,267.54,207878.58
+2025-11,Europe,Product C,Partner,631,271.69,171436.39,520,279.34,145256.8
+2025-11,Asia,Product A,Direct,2598,419.16,1088977.68,2401,412.44,990268.44
+2025-11,Asia,Product A,Online,2331,408.45,952096.95,2080,402.77,837761.6
+2025-11,Asia,Product A,Partner,1799,413.75,744336.25,1631,412.57,672901.67
+2025-11,Asia,Product B,Direct,1503,956.69,1437905.07,1336,957.98,1279861.28
+2025-11,Asia,Product B,Online,1376,971.09,1336219.84,1235,988.9,1221291.5
+2025-11,Asia,Product B,Partner,1028,928.31,954302.68,933,925.7,863678.1
+2025-11,Asia,Product C,Direct,990,277.41,274635.9,937,276.6,259174.2
+2025-11,Asia,Product C,Online,908,278.11,252523.88,815,274.66,223847.9
+2025-11,Asia,Product C,Partner,718,285.64,205089.52,625,280.83,175518.75
+2025-12,North America,Product A,Direct,3505,394.14,1381460.7,3006,387.22,1163983.32
+2025-12,North America,Product A,Online,3157,397.33,1254370.81,2609,405.25,1057297.25
+2025-12,North America,Product A,Partner,2439,393.75,960356.25,2186,395.15,863797.9
+2025-12,North America,Product B,Direct,2112,960.54,2028660.48,1984,974.64,1933685.76
+2025-12,North America,Product B,Online,1901,1022.07,1942955.07,1632,1016.53,1658976.96
+2025-12,North America,Product B,Partner,1511,939.88,1420158.68,1255,902.37,1132474.35
+2025-12,North America,Product C,Direct,1397,277.51,387681.47,1364,275.05,375168.2
+2025-12,North America,Product C,Online,1306,270.68,353508.08,1083,284.48,308091.84
+2025-12,North America,Product C,Partner,1017,283.84,288665.28,865,291.17,251862.05
+2025-12,Europe,Product A,Direct,2596,422.07,1095693.72,2241,425.18,952828.38
+2025-12,Europe,Product A,Online,2384,374.71,893308.64,2141,364.94,781336.54
+2025-12,Europe,Product A,Partner,1854,423.49,785150.46,1628,410.69,668603.32
+2025-12,Europe,Product B,Direct,1509,941.22,1420300.98,1386,904.28,1253332.08
+2025-12,Europe,Product B,Online,1408,988.34,1391582.72,1241,954.87,1184993.67
+2025-12,Europe,Product B,Partner,1051,909.66,956052.66,977,907.24,886373.48
+2025-12,Europe,Product C,Direct,1022,279.32,285465.04,948,275.6,261268.8
+2025-12,Europe,Product C,Online,913,282.05,257511.65,906,266.13,241113.78
+2025-12,Europe,Product C,Partner,705,276.86,195186.3,604,275.41,166347.64
+2025-12,Asia,Product A,Direct,2967,413.38,1226498.46,2681,425.3,1140229.3
+2025-12,Asia,Product A,Online,2602,402.23,1046602.46,2266,402.05,911045.3
+2025-12,Asia,Product A,Partner,1970,412.14,811915.8,1792,412.57,739325.44
+2025-12,Asia,Product B,Direct,1730,945.87,1636355.1,1571,925.3,1453646.3
+2025-12,Asia,Product B,Online,1523,990.58,1508653.34,1410,959.01,1352204.1
+2025-12,Asia,Product B,Partner,1207,918.02,1108050.14,1080,914.28,987422.4
+2025-12,Asia,Product C,Direct,1137,274.18,311742.66,1084,271.36,294154.24
+2025-12,Asia,Product C,Online,993,279.43,277473.99,927,272.05,252190.35
+2025-12,Asia,Product C,Partner,781,285.36,222866.16,713,275.48,196417.24</script>
+<script>
+(()=>{
+'use strict';
+const REQ=['month','region','product','channel','units_2025','aov_2025','revenue_2025','units_2024','aov_2024','revenue_2024'];
+const NUMK=['units_2025','aov_2025','revenue_2025','units_2024','aov_2024','revenue_2024'];
+const FONT='"Inter","Segoe UI",-apple-system,Roboto,Arial,sans-serif';
+const PAL=['#0b3d66','#0f9d9a','#d19a1a','#6c5ce7','#c93c32','#2f80ed','#7b8aa0','#d96c9c'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const S={raw:[],lastFile:null,charts:{},pcMode:'product',dtMode:'region',hmMetric:'yoy',sort:{k:'dd',dir:-1},dq:''};
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL=()=>({c25:css('--c25'),c24:css('--c24'),pos:css('--pos'),neg:css('--neg'),gold:css('--gold'),ink:css('--ink'),ink2:css('--ink2'),ink3:css('--ink3'),grid:css('--line2'),line:css('--line')});
+
+/* ---------- formatting ---------- */
+const fM=v=>{const a=Math.abs(v),s=v<0?'-':'';return a>=1e9?s+'$'+(a/1e9).toFixed(2)+'B':a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'$'+(a/1e3).toFixed(0)+'K':s+'$'+a.toFixed(0)};
+const fMs=v=>(v>=0?'+':'')+fM(v);
+const fNk=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2)+'M':Math.abs(v)>=1e4?(v/1e3).toFixed(1)+'K':Math.round(v).toLocaleString('en-US');
+const fP=(v,d=1)=>isFinite(v)?(v>=0?'+':'')+(v*100).toFixed(d)+'%':'n/a';
+const fD=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=v=>v>=0?'up':'dn';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{if(v==null)return NaN;if(typeof v==='number')return v;const s=String(v).replace(/[$,\s]/g,'');if(s==='')return NaN;return parseFloat(s)};
+const monthLbl=m=>{const d=/^(\d{4})-(\d{1,2})/.exec(m);if(!d)return m;return MON[+d[2]-1]||m};
+const setT=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+const setH=(id,h)=>{$(id).innerHTML=h};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- messages & download ---------- */
+function msg(html,type){const e=$('msg');if(!html){e.className='msg';e.innerHTML='';return}e.className='msg show '+(type||'warn');e.innerHTML=html}
+async function download(text,name){
+  // inside a published artifact, files go through the platform's save capability
+  try{
+    const dl=window.claude&&await window.claude.use('downloads');
+    if(dl){await dl.save({filename:name,data:text});return}
+  }catch(e){if(e&&e.code&&e.code!=='unavailable')msg('File not saved: '+esc(e.message||e.code),'warn');return}
+  // standalone HTML file: plain download link
+  const b=new Blob([text],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+
+/* ---------- loading ---------- */
+function parseText(text,name){
+  Papa.parse(text,{header:true,skipEmptyLines:'greedy',transformHeader:h=>h.trim().toLowerCase().replace(/\s+/g,'_'),
+    complete:res=>{
+      const cols=res.meta.fields||[];const miss=REQ.filter(c=>!cols.includes(c));
+      if(miss.length){msg('<b>Schema error:</b> missing column(s): '+miss.map(esc).join(', ')+'. Required: '+REQ.join(', '),'err');return}
+      const rows=[];let bad=0,mismatch=0;
+      res.data.forEach(r=>{
+        const o={month:String(r.month||'').trim(),region:String(r.region||'').trim()||'Unassigned',product:String(r.product||'').trim()||'Unassigned',channel:String(r.channel||'').trim()||'Unassigned'};
+        NUMK.forEach(k=>o[k]=num(r[k]));
+        if(!/^\d{4}-\d{1,2}/.test(o.month)){bad++;return}
+        // fill gaps from the identity revenue = units × AOV
+        ['2025','2024'].forEach(y=>{
+          const u='units_'+y,a='aov_'+y,rv='revenue_'+y;
+          if(isNaN(o[rv])&&!isNaN(o[u])&&!isNaN(o[a]))o[rv]=o[u]*o[a];
+          if(isNaN(o[a])&&!isNaN(o[u])&&o[u]>0&&!isNaN(o[rv]))o[a]=o[rv]/o[u];
+          if(isNaN(o[u])&&!isNaN(o[a])&&o[a]>0&&!isNaN(o[rv]))o[u]=o[rv]/o[a];
+          [u,a,rv].forEach(k=>{if(isNaN(o[k]))o[k]=0});
+        });
+        if(o.revenue_2025>0&&Math.abs(o.units_2025*o.aov_2025-o.revenue_2025)/o.revenue_2025>0.01)mismatch++;
+        rows.push(o);
+      });
+      if(!rows.length){msg('<b>No usable rows</b> found in '+esc(name)+'.','err');return}
+      S.raw=rows;
+      S.dq=`${rows.length} rows · ${new Set(rows.map(r=>r.month)).size} months · ${mismatch?mismatch+' rows where units × AOV ≠ revenue (>1%)':'units × AOV reconciles to revenue'}`;
+      setT('srcName','Source: '+name+' · '+rows.length+' rows');
+      initFilters();render();
+      if(bad)msg(`Loaded with warnings: ${bad} row(s) with a missing or invalid month were skipped.`,'warn');
+    },
+    error:e=>msg('<b>Parse error:</b> '+esc(e.message),'err')
+  });
+}
+function readFile(f){if(!f)return;S.lastFile=f;const r=new FileReader();r.onload=e=>parseText(e.target.result,f.name);r.readAsText(f)}
+const fileIn=$('file');
+fileIn.onchange=e=>{readFile(e.target.files[0]);fileIn.value=''};
+function loadSample(){parseText($('sampleCsv').textContent.trim(),'embedded sample')}
+// drag & drop
+const drop=$('drop');let dc=0;
+window.addEventListener('dragenter',e=>{e.preventDefault();dc++;drop.style.display='flex'});
+window.addEventListener('dragleave',e=>{dc--;if(dc<=0){drop.style.display='none';dc=0}});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();dc=0;drop.style.display='none';readFile(e.dataTransfer.files[0])});
+
+/* ---------- filters ---------- */
+const uniq=k=>[...new Set(S.raw.map(r=>r[k]))].sort();
+function fillSel(id,vals,all,keep){const s=$(id),prev=s.value;s.innerHTML=(all?'<option value="__all">All</option>':'')+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(keep&&vals.includes(prev))s.value=prev}
+function initFilters(){
+  const ms=uniq('month');
+  fillSel('fRegion',uniq('region'),true,true);fillSel('fProduct',uniq('product'),true,true);fillSel('fChannel',uniq('channel'),true,true);
+  fillSel('fFrom',ms,false);fillSel('fTo',ms,false);
+  $('fFrom').value=ms[0];$('fTo').value=ms[ms.length-1];markPreset('FY');
+  const chs=uniq('channel');fillSel('sFrom',chs,false,true);fillSel('sTo',chs,false,true);
+  if(!chs.includes($('sFrom').value))$('sFrom').value=chs.includes('Partner')?'Partner':chs[0];
+  if(!chs.includes($('sTo').value))$('sTo').value=chs.includes('Direct')?'Direct':chs[chs.length-1];
+  if($('sFrom').value===$('sTo').value)$('sTo').value=chs.find(c=>c!==$('sFrom').value)||chs[0];
+  resetScenarioSliders();
+}
+function markPreset(p){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+// presets are relative to the latest year in the data
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{
+  const ms=uniq('month');if(!ms.length)return;const p=b.dataset.p;
+  const yr=ms[ms.length-1].slice(0,4);const inY=ms.filter(m=>m.startsWith(yr));
+  const pick={FY:inY,H1:inY.slice(0,6),H2:inY.slice(6),Q4:inY.slice(9),L3M:ms.slice(-3)}[p]||inY;
+  if(!pick.length)return;
+  $('fFrom').value=pick[0];$('fTo').value=pick[pick.length-1];markPreset(p);render();
+});
+['fRegion','fProduct','fChannel'].forEach(id=>$(id).onchange=render);
+['fFrom','fTo'].forEach(id=>$(id).onchange=()=>{markPreset('');render()});
+$('fTarget').oninput=render;
+$('fReset').onclick=()=>{['fRegion','fProduct','fChannel'].forEach(id=>$(id).value='__all');const ms=uniq('month');$('fFrom').value=ms[0];$('fTo').value=ms[ms.length-1];markPreset('FY');render()};
+
+function filtered(){
+  const g=id=>$(id).value;const R=g('fRegion'),P=g('fProduct'),Ch=g('fChannel');let F=g('fFrom'),T=g('fTo');if(F>T)[F,T]=[T,F];
+  return S.raw.filter(r=>(R==='__all'||r.region===R)&&(P==='__all'||r.product===P)&&(Ch==='__all'||r.channel===Ch)&&r.month>=F&&r.month<=T);
+}
+// click-to-filter: toggles a dimension filter on/off
+const DIM_SEL={region:'fRegion',product:'fProduct',channel:'fChannel'};
+function toggleFilter(dim,v){const el=$(DIM_SEL[dim]);el.value=el.value===v?'__all':v;render()}
+
+/* ---------- maths ---------- */
+function decomp(r){const vol=(r.units_2025-r.units_2024)*r.aov_2024,price=(r.aov_2025-r.aov_2024)*r.units_2024,d=r.revenue_2025-r.revenue_2024;return{vol,price,res:d-vol-price}}
+function agg(rows,keyFn){
+  const m=new Map();
+  rows.forEach(r=>{const k=keyFn?keyFn(r):'all';let a=m.get(k);if(!a){a={k,u25:0,r25:0,u24:0,r24:0,vol:0,price:0,res:0};m.set(k,a)}
+    a.u25+=r.units_2025;a.r25+=r.revenue_2025;a.u24+=r.units_2024;a.r24+=r.revenue_2024;const d=decomp(r);a.vol+=d.vol;a.price+=d.price;a.res+=d.res});
+  return m;
+}
+function scenario(rows){
+  const v=+$('sVol').value/100,p=+$('sPrice').value/100,sh=+$('sShift').value/100,from=$('sFrom').value,to=$('sTo').value;
+  const grp=new Map();
+  rows.forEach(r=>{const k=r.month+'|'+r.region+'|'+r.product;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(r)});
+  const toRows=S.raw.filter(r=>r.channel===to);const toU=toRows.reduce((s,r)=>s+r.units_2025,0),toR=toRows.reduce((s,r)=>s+r.revenue_2025,0);
+  const toAovGlobal=toU>0?toR/toU:null;
+  let rev=0,units=0;const byMonth=new Map();
+  grp.forEach(list=>{
+    const out=list.map(r=>({r,u:r.units_2025*(1+v),a:r.aov_2025*(1+p)}));
+    if(sh>0&&from!==to){
+      const f=out.find(o=>o.r.channel===from);
+      if(f){const moved=f.u*sh;f.u-=moved;const t=out.find(o=>o.r.channel===to);
+        if(t)t.u+=moved;else{const aov=(toAovGlobal!=null?toAovGlobal:f.r.aov_2025)*(1+p);out.push({r:{month:f.r.month},u:moved,a:aov})}}
+    }
+    out.forEach(o=>{const rv=o.u*o.a;rev+=rv;units+=o.u;byMonth.set(o.r.month,(byMonth.get(o.r.month)||0)+rv)});
+  });
+  const R25=rows.reduce((s,r)=>s+r.revenue_2025,0);
+  const volE=R25*v,priceE=R25*p,inter=R25*v*p,shiftE=rev-R25-volE-priceE-inter;
+  return{v,p,sh,rev,units,byMonth,R25,volE,priceE,inter,shiftE};
+}
+
+/* ---------- chart helpers ---------- */
+function applyChartTheme(){
+  const c=COL();
+  Chart.defaults.font.family=FONT;Chart.defaults.font.size=11.5;Chart.defaults.color=c.ink2;Chart.defaults.borderColor=c.line;
+  Chart.defaults.plugins.legend.labels.boxWidth=9;Chart.defaults.plugins.legend.labels.boxHeight=9;Chart.defaults.plugins.legend.labels.usePointStyle=true;
+  Chart.defaults.plugins.tooltip.backgroundColor='#071a2e';Chart.defaults.plugins.tooltip.titleColor='#ffffff';Chart.defaults.plugins.tooltip.bodyColor='#dbe6f3';
+  Chart.defaults.plugins.tooltip.padding=10;Chart.defaults.plugins.tooltip.cornerRadius=6;Chart.defaults.plugins.tooltip.boxPadding=4;
+}
+const valueLabels={id:'valueLabels',afterDatasetsDraw(ch,args,opts){
+  if(!opts||!opts.fn)return;const ctx=ch.ctx;ctx.save();ctx.font='600 10.5px Inter,Segoe UI,Arial';ctx.textAlign='center';
+  ch.data.datasets.forEach((ds,di)=>{if(opts.only!=null&&di!==opts.only)return;const meta=ch.getDatasetMeta(di);if(meta.hidden)return;
+    meta.data.forEach((el,i)=>{const t=opts.fn(ds.data[i],i,di);if(t==null)return;const val=ds.data[i];
+      let x=el.x,y;if(ch.options.indexAxis==='y'){ctx.textAlign='left';y=el.y+4;x=Math.max(el.x,el.base)+5}else{const top=Array.isArray(val)?Math.min(el.y,el.base):el.y;y=top-6}
+      ctx.fillStyle=opts.color?opts.color(val,i,di):COL().ink2;ctx.fillText(t,x,y)})});
+  ctx.restore()}};
+function mk(id,cfg){if(S.charts[id])S.charts[id].destroy();S.charts[id]=new Chart($(id),cfg);return S.charts[id]}
+const axM=()=>({grid:{color:COL().grid},border:{display:false},ticks:{callback:v=>fM(v)}});
+const axX=()=>({grid:{display:false},border:{color:COL().line}});
+function spark(id,arr,color){
+  const el=$(id);if(!el)return;const v=arr.map(x=>isFinite(x)?x:0);if(v.length<2){el.innerHTML='';return}
+  const W=120,H=34,mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1;
+  const pts=v.map((x,i)=>[i/(v.length-1)*W,H-3-((x-mn)/rg)*(H-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const last=pts[pts.length-1];
+  el.innerHTML=`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${color}"/>`;
+}
+
+function waterfall(id,steps){
+  const C=COL();let run=0;const data=[],colors=[],raw=[];
+  steps.forEach(s=>{if(s.type==='total'){data.push([0,s.value]);run=s.value;colors.push(s.color||C.c25)}else{data.push([run,run+s.value]);run+=s.value;colors.push(s.value>=0?C.pos:C.neg)}raw.push(s)});
+  const lo=Math.min(...data.map(d=>Math.min(d[0],d[1]))),hi=Math.max(...data.map(d=>Math.max(d[0],d[1])));
+  const totals=steps.filter(s=>s.type==='total').map(s=>s.value);const minT=Math.min(...totals);
+  const span=hi-Math.min(lo,minT);const yMin=Math.max(0,Math.min(lo,minT)-span*0.9);
+  mk(id,{type:'bar',data:{labels:steps.map(s=>s.label),datasets:[{data,backgroundColor:colors,borderRadius:3,barPercentage:.7,categoryPercentage:.85}]},
+    options:{maintainAspectRatio:false,layout:{padding:{top:18}},plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>{const s=raw[c.dataIndex];return s.type==='total'?' '+fM(s.value):' '+fMs(s.value)+(s.pct!=null?' ('+fP(s.pct)+' of 2024)':'')}}},
+      valueLabels:{fn:(v,i)=>raw[i].type==='total'?fM(raw[i].value):fMs(raw[i].value),color:(v,i)=>raw[i].type==='total'?COL().ink:(raw[i].value>=0?C.pos:C.neg)}},
+      scales:{x:{...axX(),ticks:{font:{size:11}}},y:{...axM(),min:yMin,suggestedMax:hi+span*0.08}}},plugins:[valueLabels]});
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!S.raw.length)return;
+  const C=COL();const rows=filtered();
+  if(!rows.length){msg('No rows match the current filters. Use <b>Clear filters</b> to reset.','warn');return}
+  msg('');
+  const $$=(id)=>$(id);
+  const T=agg(rows).get('all');const d=T.r25-T.r24,yoy=T.r24?T.r25/T.r24-1:NaN;
+  const aov25=T.u25?T.r25/T.u25:0,aov24=T.u24?T.r24/T.u24:0;
+  const months=[...new Set(rows.map(r=>r.month))].sort();
+  const allMonths=uniq('month');
+  const mAgg=agg(rows,r=>r.month);
+  const mR25=months.map(k=>mAgg.get(k).r25),mR24=months.map(k=>mAgg.get(k).r24),mU=months.map(k=>mAgg.get(k).u25);
+  const mAOV=months.map(k=>{const a=mAgg.get(k);return a.u25?a.r25/a.u25:0});
+  const mYoY=months.map((k,i)=>mR24[i]?mR25[i]/mR24[i]-1:0);
+  const reg=[...agg(rows,r=>r.region).values()].sort((a,b)=>b.r25-a.r25);
+  const top=reg[0];
+  const S_=scenario(rows);
+
+  // KPIs
+  setT('kR25',fM(T.r25));setH('kR25s',`<span class="${cls(d)}">${fMs(d)}</span> vs 2024 · ${months.length} mo`);
+  setT('kR24',fM(T.r24));setT('kR24s',`Avg ${fM(T.r24/months.length)} / month`);
+  setT('kYoY',fP(yoy));$$('kYoY').className='val num '+cls(yoy);setH('kYoYs',`Vol ${fMs(T.vol)} · Price ${fMs(T.price)}`);
+  setT('kAOV',fD(aov25));setH('kAOVs',`<span class="${cls(aov25-aov24)}">${fP(aov24?aov25/aov24-1:NaN)}</span> vs ${fD(aov24)}`);
+  setT('kU',fNk(T.u25));setH('kUs',`<span class="${cls(T.u25-T.u24)}">${fP(T.u24?T.u25/T.u24-1:NaN)}</span> vs ${fNk(T.u24)}`);
+  spark('spR25',mR25,C.c25);spark('spR24',mR24,C.c24);spark('spYoY',mYoY,C.pos);spark('spAOV',mAOV,C.gold);spark('spU',mU,C.c25);
+  const prorated=S.target*months.length/(allMonths.length||1);
+  const att=S.target>0?T.r25/prorated:NaN;
+  if(S.target>0){setT('kTgt',(att*100).toFixed(1)+'%');$$('kTgt').className='val num '+(att>=1?'up':'dn');setH('kTgts',`vs ${fM(prorated)} prorated target`)}
+  else{setT('kTgt','–');$$('kTgt').className='val num';setH('kTgts','Enter an FY25 target above')}
+
+  // insight bullets
+  const driver=Math.abs(T.vol)>=Math.abs(T.price)?'volume':'price/AOV';
+  const sh=x=>d?(x/d*100).toFixed(0)+'%':'–';
+  const prods=[...agg(rows,r=>r.product).values()].sort((a,b)=>(b.r25-b.r24)-(a.r25-a.r24));
+  const chans=[...agg(rows,r=>r.channel).values()];
+  const regG=[...reg].sort((a,b)=>(b.r25-b.r24)-(a.r25-a.r24));
+  const weakest=regG[regG.length-1];
+  const shifts=chans.map(c=>({k:c.k,dp:(c.r25/T.r25-c.r24/T.r24)*100})).sort((a,b)=>Math.abs(b.dp)-Math.abs(a.dp));
+  const bullets=[
+    `Revenue ${d>=0?'grew':'fell'} <b>${fP(yoy)}</b> (${fMs(d)}); <b>${driver}</b> drove the change (volume ${fMs(T.vol)} · price ${fMs(T.price)} · residual ${fMs(T.res)}).`,
+    `Strongest region <b>${esc(regG[0].k)}</b> (${fMs(regG[0].r25-regG[0].r24)}); weakest <b>${esc(weakest.k)}</b> (${fMs(weakest.r25-weakest.r24)}).`,
+    `Largest product contributor <b>${esc(prods[0].k)}</b> (${fMs(prods[0].r25-prods[0].r24)} · ${sh(prods[0].r25-prods[0].r24)} of growth); channel mix moved most in <b>${esc(shifts[0].k)}</b> (${shifts[0].dp>=0?'+':''}${shifts[0].dp.toFixed(2)} pp share).`
+  ];
+  if(S.target>0)bullets.push(`At <b>${(att*100).toFixed(1)}%</b> of the prorated FY25 target ${att>=1?'— on track':'— gap of '+fM(prorated-T.r25)}.`);
+  setH('insight',bullets.map(b=>`<li>${b}</li>`).join(''));
+
+  renderTrend(months,mR25,mR24,mYoY,S_);
+  renderRegion(reg);
+  renderPC(rows);
+  renderMix(rows);
+  renderDrivers(rows,T);
+  renderHeat(rows,months);
+  waterfall('cWaterfall',[{label:'Rev 2024',value:T.r24,type:'total',color:C.c24},{label:'Volume',value:T.vol,pct:T.vol/T.r24},{label:'Price',value:T.price,pct:T.price/T.r24},{label:'Residual',value:T.res,pct:T.res/T.r24},{label:'Rev 2025',value:T.r25,type:'total',color:C.c25}]);
+  renderScenario(S_,T);
+  setT('dq',S.dq||'–');
+}
+
+function renderTrend(months,r25,r24,g,S_){
+  const C=COL();const scen=months.map(k=>S_.byMonth.get(k)||0);const active=S_.v!==0||S_.p!==0||S_.sh>0;
+  const ds=[
+    {type:'line',label:'Revenue 2025',data:r25,borderColor:C.c25,backgroundColor:'rgba(11,61,102,.10)',fill:true,tension:.3,pointRadius:3,borderWidth:2.5,yAxisID:'y',order:1},
+    {type:'line',label:'Revenue 2024',data:r24,borderColor:C.c24,backgroundColor:C.c24,tension:.3,pointRadius:2,borderWidth:2,yAxisID:'y',order:2},
+    {type:'bar',label:'YoY %',data:g,backgroundColor:g.map(v=>v>=0?'rgba(18,132,90,.30)':'rgba(201,60,50,.32)'),borderRadius:2,yAxisID:'y2',order:4,barPercentage:.55}
+  ];
+  if(active)ds.splice(2,0,{type:'line',label:'Scenario',data:scen,borderColor:C.gold,borderDash:[6,4],pointRadius:0,borderWidth:2,tension:.3,yAxisID:'y',order:0});
+  mk('cTrend',{data:{labels:months.map(monthLbl),datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top',align:'end'},tooltip:{callbacks:{title:c=>months[c[0].dataIndex],label:c=>' '+c.dataset.label+': '+(c.dataset.yAxisID==='y2'?fP(c.raw):fM(c.raw))}}},
+    scales:{x:axX(),y:{...axM(),beginAtZero:false},y2:{position:'right',grid:{display:false},border:{display:false},ticks:{callback:v=>(v*100).toFixed(0)+'%'},suggestedMin:0,suggestedMax:Math.max(...g.filter(x=>x!=null))*2.6}}}});
+}
+function renderRegion(reg){
+  const C=COL();
+  mk('cRegion',{type:'bar',data:{labels:reg.map(r=>r.k),datasets:[
+    {label:'2025',data:reg.map(r=>r.r25),backgroundColor:C.c25,borderRadius:3},
+    {label:'2024',data:reg.map(r=>r.r24),backgroundColor:C.c24,borderRadius:3}]},
+    options:{maintainAspectRatio:false,layout:{padding:{top:18}},onClick:(e,els)=>{if(els.length)toggleFilter('region',reg[els[0].index].k)},
+      plugins:{legend:{position:'top',align:'end'},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fM(c.raw),afterBody:c=>{const r=reg[c[0].dataIndex];return['YoY: '+fP(r.r25/r.r24-1),'Volume: '+fMs(r.vol),'Price: '+fMs(r.price)]}}},
+        valueLabels:{only:0,fn:(v,i)=>fP(reg[i].r25/reg[i].r24-1),color:(v,i)=>reg[i].r25>=reg[i].r24?C.pos:C.neg}},
+      scales:{x:axX(),y:{...axM(),beginAtZero:true}}},plugins:[valueLabels]});
+}
+function renderPC(rows){
+  const C=COL();let a;
+  if(S.pcMode==='pxc')a=[...agg(rows,r=>r.product+' · '+r.channel).values()].sort((x,y)=>x.k.localeCompare(y.k));
+  else a=[...agg(rows,r=>r[S.pcMode]).values()].sort((x,y)=>y.r25-x.r25);
+  mk('cPC',{type:'bar',data:{labels:a.map(r=>r.k),datasets:[
+    {label:'2025',data:a.map(r=>r.r25),backgroundColor:C.c25,borderRadius:3},
+    {label:'2024',data:a.map(r=>r.r24),backgroundColor:C.c24,borderRadius:3}]},
+    options:{maintainAspectRatio:false,layout:{padding:{top:18}},
+      onClick:(e,els)=>{if(els.length&&S.pcMode!=='pxc')toggleFilter(S.pcMode,a[els[0].index].k)},
+      plugins:{legend:{position:'top',align:'end'},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fM(c.raw),afterBody:c=>{const r=a[c[0].dataIndex];return['YoY: '+fP(r.r25/r.r24-1),'AOV 2025: '+fD(r.r25/r.u25),'Volume eff.: '+fMs(r.vol),'Price eff.: '+fMs(r.price)]}}},
+        valueLabels:{only:0,fn:(v,i)=>fP(a[i].r25/a[i].r24-1,a.length>6?0:1),color:(v,i)=>a[i].r25>=a[i].r24?C.pos:C.neg}},
+      scales:{x:{...axX(),ticks:{maxRotation:S.pcMode==='pxc'?50:0,autoSkip:false,font:{size:S.pcMode==='pxc'?10:11.5}}},y:{...axM(),beginAtZero:true}}},plugins:[valueLabels]});
+}
+function mixChart(id,rows,key){
+  const C=COL();
+  const a=[...agg(rows,r=>r[key]).values()].sort((x,y)=>x.k.localeCompare(y.k));const t25=a.reduce((s,r)=>s+r.r25,0),t24=a.reduce((s,r)=>s+r.r24,0);
+  mk(id,{type:'bar',data:{labels:['2024','2025'],datasets:a.map((r,i)=>({label:r.k,data:[r.r24/t24,r.r25/t25],backgroundColor:PAL[i%PAL.length],_r:r}))},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},
+      tooltip:{callbacks:{label:c=>{const r=c.dataset._r;const pp=(r.r25/t25-r.r24/t24)*100;return' '+c.dataset.label+': '+(c.raw*100).toFixed(1)+'%'+(c.dataIndex===1?` (${pp>=0?'+':''}${pp.toFixed(2)} pp)`:'')}}}},
+      scales:{x:{stacked:true,...axX()},y:{stacked:true,max:1,grid:{color:C.grid},border:{display:false},ticks:{callback:v=>(v*100)+'%'}}}},
+    plugins:[{id:'segLbl',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.save();ctx.font='600 10.5px Inter,Segoe UI,Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+      ch.data.datasets.forEach((ds,di)=>{const meta=ch.getDatasetMeta(di);if(meta.hidden)return;meta.data.forEach((el,i)=>{const h=Math.abs(el.base-el.y);if(h>14)ctx.fillText((ds.data[i]*100).toFixed(1)+'%',el.x,(el.y+el.base)/2)})});ctx.restore()}}]});
+}
+function renderMix(rows){mixChart('cMixCh',rows,'channel');mixChart('cMixPr',rows,'product')}
+
+const DIM_COL={region:'Region',product:'Product',channel:'Channel'};
+function renderDrivers(rows,T){
+  const key=S.dtMode;const d=T.r25-T.r24;
+  const a=[...agg(rows,r=>r[key]).values()].map(r=>({...r,dd:r.r25-r.r24,yoy:r.r24?r.r25/r.r24-1:NaN,share:d?(r.r25-r.r24)/d:0}));
+  const sk=S.sort.k,dir=S.sort.dir;
+  a.sort((x,y)=>{if(sk==='k')return dir*x.k.localeCompare(y.k);const vx=x[sk],vy=y[sk];return dir*((isFinite(vx)?vx:-Infinity)-(isFinite(vy)?vy:-Infinity))});
+  const maxAbs=Math.max(...a.map(r=>Math.abs(r.dd)),1);
+  const cols=[['k',DIM_COL[key]],['r24','Rev 2024'],['r25','Rev 2025'],['dd','Δ Revenue'],['yoy','YoY'],['vol','Volume'],['price','Price'],['res','Residual'],['share','Share of Δ']];
+  const c=v=>`<span class="${cls(v)}">${fMs(v)}</span>`;
+  let h='<thead><tr>'+cols.map(([k,l])=>`<th data-k="${k}" class="sortable ${sk===k?'sorted':''}">${l}${sk===k?(dir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr></thead><tbody>';
+  const sel=DIM_SEL[key]?$(DIM_SEL[key]).value:'__all';
+  a.forEach(r=>{h+=`<tr data-v="${esc(r.k)}" class="${sel===r.k?'sel':''}"><td>${esc(r.k)}</td><td>${fM(r.r24)}</td><td>${fM(r.r25)}</td><td>${c(r.dd)}</td><td class="${cls(r.dd)}">${fP(r.yoy)}</td><td>${c(r.vol)}</td><td>${c(r.price)}</td><td>${c(r.res)}</td><td>${(r.share*100).toFixed(1)}%<span class="bar" style="width:${Math.abs(r.dd)/maxAbs*46}px;background:${r.dd>=0?COL().pos:COL().neg}"></span></td></tr>`});
+  h+=`</tbody><tfoot><tr><td>Total</td><td>${fM(T.r24)}</td><td>${fM(T.r25)}</td><td>${c(d)}</td><td class="${cls(d)}">${fP(T.r25/T.r24-1)}</td><td>${c(T.vol)}</td><td>${c(T.price)}</td><td>${c(T.res)}</td><td>100%</td></tr></tfoot>`;
+  $('drvTbl').innerHTML=h;
+}
+$('drvTbl').onclick=e=>{
+  const th=e.target.closest('th[data-k]');
+  if(th){const k=th.dataset.k;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:k==='k'?1:-1};render();return}
+  const tr=e.target.closest('tr[data-v]');
+  if(tr&&DIM_SEL[S.dtMode])toggleFilter(S.dtMode,tr.dataset.v);
+};
+
+function heatCell(v,mx,isPct){
+  if(v==null||!isFinite(v))return'<td>–</td>';
+  const a=0.12+0.66*Math.min(1,Math.abs(v)/mx);
+  const bg=v>=0?`rgba(18,132,90,${a.toFixed(2)})`:`rgba(201,60,50,${a.toFixed(2)})`;
+  return`<td style="background:${bg}">${isPct?fP(v):fMs(v)}</td>`;
+}
+function renderHeat(rows,months){
+  const regs=[...new Set(rows.map(r=>r.region))].sort();
+  const m=new Map();
+  rows.forEach(r=>{const k=r.region+'|'+r.month;let a=m.get(k);if(!a){a={r25:0,r24:0};m.set(k,a)}a.r25+=r.revenue_2025;a.r24+=r.revenue_2024});
+  const isPct=S.hmMetric==='yoy';
+  const val=a=>!a?null:(isPct?(a.r24?a.r25/a.r24-1:null):a.r25-a.r24);
+  const all=[];regs.forEach(g=>{months.forEach(mo=>{const v=val(m.get(g+'|'+mo));if(v!=null)all.push(Math.abs(v))})});
+  const mx=Math.max(...all,1e-9);
+  const rT=agg(rows,r=>r.region);
+  let h='<thead><tr><th>Region</th>'+months.map(mo=>`<th>${monthLbl(mo)}</th>`).join('')+'<th>FY</th></tr></thead><tbody>';
+  regs.forEach(g=>{
+    h+=`<tr><td>${esc(g)}</td>`;
+    months.forEach(mo=>{h+=heatCell(val(m.get(g+'|'+mo)),mx,isPct)});
+    const t=rT.get(g);const tv=t?(isPct?(t.r24?t.r25/t.r24-1:null):t.r25-t.r24):null;
+    h+=heatCell(tv,mx,isPct)+'</tr>';
+  });
+  $('heat').innerHTML=h+'</tbody>';
+}
+document.querySelectorAll('#hmSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#hmSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.hmMetric=b.dataset.k;render()});
+document.querySelectorAll('#pcSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pcSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.pcMode=b.dataset.k;render()});
+document.querySelectorAll('#dtSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dtSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.dtMode=b.dataset.k;S.sort={k:'dd',dir:-1};render()});
+
+/* ---------- scenario ---------- */
+const sVol=$('sVol'),sPrice=$('sPrice'),sShift=$('sShift');
+[sVol,sPrice,sShift].forEach(e=>e.oninput=render);
+['sFrom','sTo'].forEach(id=>$(id).onchange=render);
+function resetScenarioSliders(){sVol.value=0;sPrice.value=0;sShift.value=0}
+$('scReset').onclick=()=>{resetScenarioSliders();render()};
+function renderScenario(S_,T){
+  const C=COL();
+  setT('vVol',fP(S_.v));setT('vPrice',fP(S_.p));setT('vShift',(S_.sh*100).toFixed(0)+'%'+(S_.sh>0?` ${$('sFrom').value} → ${$('sTo').value}`:''));
+  const d25=S_.rev-S_.R25;
+  setT('scRev',fM(S_.rev));setT('scD25',fMs(d25));$('scD25').className='val num '+cls(d25);
+  const y=T.r24?S_.rev/T.r24-1:NaN;setT('scYoY',fP(y));$('scYoY').className='val num '+cls(y);
+  setT('scU',fNk(S_.units));setT('scAOV',fD(S_.units?S_.rev/S_.units:0));
+  waterfall('cScen',[{label:'2025 actual',value:S_.R25,type:'total',color:C.c25},{label:'Volume',value:S_.volE,pct:S_.v},{label:'Price',value:S_.priceE,pct:S_.p},{label:'Interaction',value:S_.inter},{label:'Ch. shift',value:S_.shiftE},{label:'Scenario',value:S_.rev,type:'total',color:C.gold}]);
+}
+
+/* ---------- export & theme ---------- */
+function exportCSV(){
+  const rows=filtered();if(!rows.length){msg('Nothing to export: no rows match the current filters.','warn');return}
+  const H=['month','region','product','channel','units_2025','aov_2025','revenue_2025','units_2024','aov_2024','revenue_2024','yoy_pct','volume_effect','price_effect','residual'];
+  const lines=[H.join(',')];
+  rows.forEach(r=>{const d=decomp(r);
+    const v=[r.month,r.region,r.product,r.channel,r.units_2025,r.aov_2025,r.revenue_2025,r.units_2024,r.aov_2024,r.revenue_2024,r.revenue_2024?((r.revenue_2025/r.revenue_2024-1)*100).toFixed(2):'',d.vol.toFixed(2),d.price.toFixed(2),d.res.toFixed(2)]
+      .map(x=>{const s=String(x);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s});
+    lines.push(v.join(','))});
+  download(lines.join('\n'),'revenue_filtered_export.csv');
+}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);applyChartTheme()}
+$('themeBtn').onclick=()=>{const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';try{localStorage.setItem('rpd-theme',t)}catch(e){}applyTheme(t);render()};
+{let saved=null;try{saved=localStorage.getItem('rpd-theme')}catch(e){}applyTheme(saved==='dark'?'dark':'light')}
+
+/* ---------- boot ---------- */
+if(typeof Chart==='undefined'||typeof Papa==='undefined'){msg('<b>Could not load Chart.js / PapaParse</b> from the CDN. Check your internet connection and reload.','err');return}
+loadSample();
+})();
+</script>
+</body>
+</html>
