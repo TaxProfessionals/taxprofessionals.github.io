@@ -767,17 +767,18 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
       </div>
       <div class="price-right">
-    <details class="card reveal affects-card">
-      <summary><h3>What affects the price</h3></summary>
+    <div class="card reveal affects-card">
+      <h3 class="aff-title">What affects the price</h3>
       <ul class="check-list">
         <li>Number of monthly transactions and bank accounts</li>
         <li>Number of entities, currencies and jurisdictions</li>
         <li>Condition of existing records, including any backlog or clean-up work</li>
-        <li>Required deadlines and turnaround time</li>
-        <li>Integrations with Xero, QuickBooks or your ERP</li>
-        <li>Level of reporting, dashboards and management packs needed</li>
+        <li class="aff-more" hidden>Required deadlines and turnaround time</li>
+        <li class="aff-more" hidden>Integrations with Xero, QuickBooks or your ERP</li>
+        <li class="aff-more" hidden>Level of reporting, dashboards and management packs needed</li>
       </ul>
-    </details>
+      <button type="button" class="svc-toggle aff-toggle" aria-expanded="false">See all</button>
+    </div>
       </div>
     </div>
       <div class="px-tpl">
@@ -919,6 +920,9 @@ document.addEventListener("DOMContentLoaded", () => {
 .px-sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .px-dash-link{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 [data-theme="dark"] .px-dash-link{color:#5EEAD4}
+.affects-card .aff-title{margin:0;padding:16px 22px 4px;font-size:17px}
+.affects-card .aff-toggle{margin:0 22px 18px}
+.affects-card .aff-more[hidden]{display:none}
 </style>
 
 <script>
@@ -943,6 +947,18 @@ document.addEventListener("DOMContentLoaded", () => {
         card.style.display = show ? '' : 'none';
       });
     });
+  });
+})();
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.aff-toggle');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var open=b.getAttribute('aria-expanded')!=='true';
+    document.querySelectorAll('.affects-card .aff-more').forEach(function(li){li.hidden=!open;});
+    b.setAttribute('aria-expanded',String(open));
+    b.textContent=open?'Show less':'See all';
   });
 })();
 </script>
