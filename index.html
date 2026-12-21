@@ -547,6 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <p class="lead">Results-driven accounting and tax for local and international clients. Automated reports, finance dashboards, ERP integration and AI-assisted workflows, so you can focus on growing your business while we handle the numbers.</p>
     <div class="hero-actions">
       <a href="#services" class="btn btn-primary">Explore services</a>
+      <a href="#free-sample" class="btn btn-primary lead-open">Get the free P&amp;L sample</a>
       <a href="#contact" class="btn btn-ghost">Start a conversation</a>
       <a href="https://www.fiverr.com/actprofessional" target="_blank" rel="noopener" class="btn btn-ghost">Hire us on Fiverr</a>
     </div>
@@ -929,6 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </tbody>
       </table>
       <p class="price-note">And many more dashboards as per your requirements.</p>
+      <div class="lead-cta"><p>Try it before you buy: get a free sample of the P&amp;L Dashboard.</p><a href="#free-sample" class="btn btn-primary lead-open">Get the free P&amp;L sample</a></div>
       </div>
     <div id="dashboards">
     <div class="dash-custom reveal">
@@ -1096,6 +1098,142 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('.affects-card .aff-more').forEach(function(li){li.hidden=!open;});
     b.setAttribute('aria-expanded',String(open));
     b.textContent=open?'Show less':'See all';
+  });
+})();
+</script>
+<!-- Free P&L sample sign-up pop-up -->
+<style>
+button.btn{border:0;cursor:pointer;font-family:inherit;line-height:inherit}
+.lead-cta{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0 0;text-align:center}
+.lead-cta p{margin:0;font-weight:600}
+.lead-dlg{width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgba(11,31,58,.35)}
+.lead-dlg::backdrop{background:rgba(11,31,58,.6)}
+.lead-dlg form,.lead-done{padding:28px 26px 24px}
+.lead-dlg h3{font-size:22px;margin:0 36px 6px 0}
+.lead-dlg .lead-sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.lead-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.lead-x:hover{background:var(--bg);color:var(--ink)}
+.lead-f{display:block;margin:0 0 14px}
+.lead-f span{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.lead-req{color:#DC2626;font-weight:700}
+[data-theme="dark"] .lead-req{color:#F87171}
+.lead-f em{font-style:normal;font-weight:400;color:var(--muted)}
+.lead-f input,.lead-f select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+.lead-f input:focus,.lead-f select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.lead-f small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.lead-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead-err{color:#DC2626;font-size:14px;margin:0 0 12px}
+.lead-note{color:var(--muted);font-size:13px;margin:12px 0 0}
+.lead-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.lead-actions .btn{flex:1 1 auto;text-align:center}
+.lead-done{text-align:center}
+.lead-done .lead-tick{width:56px;height:56px;margin:4px auto 12px;border-radius:50%;background:var(--teal);color:var(--navy);display:grid;place-items:center;font-size:28px;font-weight:800}
+[data-theme="dark"] .lead-err{color:#F87171}
+</style>
+
+<dialog class="lead-dlg" id="lead-dlg" aria-labelledby="lead-title">
+  <button type="button" class="lead-x" aria-label="Close">&times;</button>
+  <form id="lead-form" novalidate>
+    <h3 id="lead-title">Get the free P&amp;L sample</h3>
+    <p class="lead-sub">Tell us where to send it and we&rsquo;ll share a free sample of our P&amp;L Dashboard: Financial Performance template. Fields marked <b class="lead-req">*</b> are required.</p>
+    <label class="lead-f"><span>Full name <b class="lead-req" aria-hidden="true">*</b></span><input id="lead-name" name="name" type="text" autocomplete="name" required maxlength="80"></label>
+    <label class="lead-f"><span>Email <b class="lead-req" aria-hidden="true">*</b></span><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="120"></label>
+    <label class="lead-f"><span>WhatsApp number <b class="lead-req" aria-hidden="true">*</b></span><input id="lead-wa" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" required maxlength="25" placeholder="+44 7700 900123"><small>Include your country code.</small></label>
+    <label class="lead-f"><span>Where did you hear about us? <b class="lead-req" aria-hidden="true">*</b></span>
+      <select id="lead-source" name="source" required>
+        <option value="">Choose one</option>
+        <option>LinkedIn</option><option>YouTube</option><option>Fiverr</option><option>Upwork</option>
+        <option>Google search</option><option>Facebook or Instagram</option><option>WhatsApp</option>
+        <option>Friend or colleague</option><option>Other</option>
+      </select></label>
+    <label class="lead-f" id="lead-other-wrap" hidden><span>Please tell us where</span><input id="lead-other" name="source_other" type="text" maxlength="80"></label>
+    <label class="lead-f"><span>Country</span><input id="lead-country" name="country" type="text" list="lead-countries" autocomplete="country-name" maxlength="60"></label>
+    <datalist id="lead-countries"></datalist>
+    <label class="lead-hp" aria-hidden="true">Leave empty<input id="lead-hp" name="company_website" type="text" tabindex="-1" autocomplete="off"></label>
+    <p class="lead-err" id="lead-err" role="alert" hidden></p>
+    <div class="lead-actions"><button type="submit" class="btn btn-primary" id="lead-submit">Send me the free sample</button></div>
+    <p class="lead-note">We only use these details to send you the sample and follow up about it.</p>
+  </form>
+  <div class="lead-done" id="lead-done" hidden>
+    <div class="lead-tick" aria-hidden="true">&#10003;</div>
+    <h3 id="lead-done-title" style="margin:0 0 8px">Thank you!</h3>
+    <p class="lead-sub" id="lead-done-msg"></p>
+    <p class="lead-note" id="lead-preview-note" hidden>Preview only: nothing was sent.</p>
+    <div class="lead-actions"><button type="button" class="btn btn-primary" id="lead-close">Close</button></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  // Where sign-ups go: the Act&Tax Google Sheet's Apps Script web app
+  // (saves a row and emails the owner). While endpoint is empty the pop-up
+  // works but sends nothing (preview mode).
+  var LEAD = { endpoint: "https://script.google.com/macros/s/AKfycbyDYBtQszjbPV5GHo2Y7xgOKQCT0Lc8ynQHkQ44Z9gaKdtXgqiastG3tjo-AlmRQ2mZ/exec" };
+  var countries = ["United Kingdom","United States","Pakistan","Saudi Arabia","United Arab Emirates","Qatar","Kuwait","Oman","Bahrain","Canada","Australia","New Zealand","Ireland","Germany","France","Netherlands","Spain","Italy","Sweden","Norway","Denmark","Switzerland","Belgium","Poland","Turkey","Egypt","Jordan","South Africa","Nigeria","Kenya","India","Bangladesh","Sri Lanka","Malaysia","Singapore","Indonesia","Philippines","Japan","China","Hong Kong","Brazil","Mexico"];
+  var dlg = document.getElementById("lead-dlg");
+  if (!dlg) return;
+  var form = document.getElementById("lead-form"), done = document.getElementById("lead-done");
+  var err = document.getElementById("lead-err"), submit = document.getElementById("lead-submit");
+  var src = document.getElementById("lead-source"), otherWrap = document.getElementById("lead-other-wrap"), other = document.getElementById("lead-other");
+  var $ = function(id){ return document.getElementById(id); };
+  $("lead-countries").innerHTML = countries.map(function(c){ return '<option value="' + c + '"></option>'; }).join("");
+
+  function open(e){
+    if (e) e.preventDefault();
+    form.hidden = false; done.hidden = true; err.hidden = true;
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    setTimeout(function(){ $("lead-name").focus(); }, 30);
+    if (typeof gtag === "function") gtag("event", "lead_popup_open", { form: "pl_sample" });
+  }
+  function close(){ if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+  document.querySelectorAll(".lead-open").forEach(function(b){ b.addEventListener("click", open); });
+  dlg.querySelector(".lead-x").addEventListener("click", close);
+  $("lead-close").addEventListener("click", close);
+  dlg.addEventListener("click", function(e){ if (e.target === dlg) close(); });
+  src.addEventListener("change", function(){ otherWrap.hidden = src.value !== "Other"; });
+  if (location.hash === "#free-sample") open();
+
+  function fail(msg, el){ err.textContent = msg; err.hidden = false; if (el) el.focus(); }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    err.hidden = true;
+    var v = {
+      name: $("lead-name").value.trim(),
+      email: $("lead-email").value.trim(),
+      whatsapp: $("lead-wa").value.trim(),
+      source: src.value === "Other" && other.value.trim() ? ("Other: " + other.value.trim()) : src.value,
+      country: $("lead-country").value.trim()
+    };
+    if (!v.name) return fail("Please enter your name.", $("lead-name"));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return fail("Please enter a valid email address.", $("lead-email"));
+    if (!v.whatsapp) return fail("Please enter your WhatsApp number.", $("lead-wa"));
+    if (!/^\+?[0-9 ()-]{7,20}$/.test(v.whatsapp)) return fail("Please enter the WhatsApp number with digits only, starting with your country code.", $("lead-wa"));
+    if (!src.value) return fail("Please tell us where you heard about us.", src);
+
+    function finish(sent){
+      $("lead-done-msg").textContent = "Thanks, " + v.name.split(" ")[0] + ". We\u2019ve received your request and will email or WhatsApp you your free P&L sample at the earliest.";
+      $("lead-preview-note").hidden = sent;
+      form.hidden = true; done.hidden = false;
+      form.reset(); otherWrap.hidden = true;
+      submit.disabled = false; submit.textContent = "Send me the free sample";
+      $("lead-close").focus();
+    }
+    if ($("lead-hp").value) return finish(true); // spam bot: pretend it worked, send nothing
+    if (!LEAD.endpoint) return finish(false);
+
+    submit.disabled = true; submit.textContent = "Sending\u2026";
+    var body = new URLSearchParams(v);
+    body.append("page", location.href.split("#")[0]);
+    fetch(LEAD.endpoint, { method: "POST", mode: "no-cors", body: body })
+      .then(function(){
+        if (typeof gtag === "function") gtag("event", "generate_lead", { form: "pl_sample" });
+        finish(true);
+      })
+      .catch(function(){
+        submit.disabled = false; submit.textContent = "Send me the free sample";
+        fail("Sorry, that didn\u2019t go through. Please try again, or email actandtaxprofessionals@gmail.com.");
+      });
   });
 })();
 </script>
