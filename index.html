@@ -408,6 +408,8 @@ p{margin:0 0 1em}
 [data-theme="dark"] .px-now{color:#5EEAD4}
 .px-off{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#0F766E;color:#fff;font-weight:700;font-size:12px;line-height:1.5;vertical-align:1px;white-space:nowrap}
 [data-theme="dark"] .px-off{background:#5EEAD4;color:#042F2E}
+.px-offer .px-hl{display:inline-block;margin:0 3px;padding:2px 12px;border-radius:999px;background:#0F766E;color:#fff;font-size:17px;font-weight:800;line-height:1.4;vertical-align:-1px;box-shadow:0 2px 8px rgba(15,118,110,.35)}
+[data-theme="dark"] .px-offer .px-hl{background:#5EEAD4;color:#042F2E}
 .px-tpl{margin-top:28px}
 
 /* v9 compact layout */
@@ -952,7 +954,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="price-layout">
       <div class="price-left">
       <div class="px-wrap reveal">
-      <div class="px-offer"><strong>Launch offer: 20% off every service fee.</strong><span>The prices below already include the 20% reduction.</span></div>
+      <div class="px-offer"><strong>Launch offer: <span class="px-hl">20% off</span> every service fee.</strong><span>The prices below already include the 20% reduction.</span></div>
       <p class="px-title">Starting prices</p>
       <table class="px-table">
         <thead>
