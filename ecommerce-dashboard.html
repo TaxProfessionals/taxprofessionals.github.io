@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecommerce FP&amp;A dashboard</title>
+<style>
+:root{
+  --bg:#eef2fb;--panel:#ffffff;--panel2:#f5f7fd;--ink:#14182b;--muted:#5d6785;--line:#e1e6f3;--zebra:#f7f9fe;
+  --accent:#4f46e5;--good:#059669;--warn:#d97706;--bad:#e11d48;
+  --c1:#6366f1;--c2:#06b6d4;--c3:#f59e0b;--c4:#10b981;--c5:#ec4899;--c6:#8b5cf6;--c7:#f97316;--c8:#14b8a6;
+  --navy1:#0f172a;--navy2:#1e1b4b;--teal:#14b8a6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0f1f;--panel:#121a2e;--panel2:#18223b;--ink:#e8ecfb;--muted:#9aa6c7;--line:#26324f;--zebra:#15203a;
+    --accent:#818cf8;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;
+    --c1:#818cf8;--c2:#22d3ee;--c3:#fbbf24;--c4:#34d399;--c5:#f472b6;--c6:#a78bfa;--c7:#fb923c;--c8:#2dd4bf;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1f;--panel:#121a2e;--panel2:#18223b;--ink:#e8ecfb;--muted:#9aa6c7;--line:#26324f;--zebra:#15203a;
+  --accent:#818cf8;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;
+  --c1:#818cf8;--c2:#22d3ee;--c3:#fbbf24;--c4:#34d399;--c5:#f472b6;--c6:#a78bfa;--c7:#fb923c;--c8:#2dd4bf;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 500px at 10% -10%,rgba(99,102,241,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(20,184,166,.10),transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+
+/* header and toolbar */
+.topbar{position:sticky;top:0;z-index:10;background:linear-gradient(120deg,var(--navy1),var(--navy2) 60%,#0e3b49);color:#e2e8f0;padding:14px 24px 12px;box-shadow:0 6px 24px rgba(15,23,42,.25)}
+.brand{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.title{font-size:19px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#a5b4fc,#67e8f9,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#94a3b8;font-size:12.5px;margin-top:2px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.src{color:#94a3b8;font-size:12.5px;margin-right:6px;white-space:nowrap}
+.btn{font:inherit;font-size:13px;font-weight:650;color:#e2e8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:7px 13px;min-height:34px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,#14b8a6,#0ea5e9);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(20,184,166,.35)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.icon{padding:7px 11px}
+.settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.settings label,.controls label{display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;font-weight:600}
+.topbar select,.topbar input,.controls select,.controls input,.inline select,.inline input,.inputs input,.modal input{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 9px;min-height:32px}
+.topbar select,.topbar input{color:#e2e8f0;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.topbar select option{color:#0f172a}
+.topbar input[type=number]{width:90px}
+.rate{width:96px}
+.muted-label{color:#94a3b8;font-size:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:12px 24px 0;overflow-x:auto}
+.tab{font:inherit;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:10px 16px;cursor:pointer;white-space:nowrap;transition:color .15s}
+.tab:nth-child(5n+1){box-shadow:inset 0 3px 0 var(--c1)}
+.tab:nth-child(5n+2){box-shadow:inset 0 3px 0 var(--c2)}
+.tab:nth-child(5n+3){box-shadow:inset 0 3px 0 var(--c3)}
+.tab:nth-child(5n+4){box-shadow:inset 0 3px 0 var(--c4)}
+.tab:nth-child(5n+5){box-shadow:inset 0 3px 0 var(--c5)}
+.tab.on{color:var(--ink);background:var(--panel);position:relative;top:1px}
+main{max-width:1520px;margin:0 auto;padding:18px 24px 56px}
+.view{display:none;flex-direction:column;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:18px}
+.view.on{display:flex}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;border-top:4px solid var(--c1);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.kpis .kpi:nth-child(8n+1){border-top-color:var(--c1)}
+.kpis .kpi:nth-child(8n+2){border-top-color:var(--c2)}
+.kpis .kpi:nth-child(8n+3){border-top-color:var(--c3)}
+.kpis .kpi:nth-child(8n+4){border-top-color:var(--c4)}
+.kpis .kpi:nth-child(8n+5){border-top-color:var(--c5)}
+.kpis .kpi:nth-child(8n+6){border-top-color:var(--c6)}
+.kpis .kpi:nth-child(8n+7){border-top-color:var(--c7)}
+.kpis .kpi:nth-child(8n+8){border-top-color:var(--c8)}
+.kpi-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.kpi-value{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.kpi-delta{font-size:12px;margin-top:4px;font-weight:600}
+.kpi-prev{font-size:11.5px;color:var(--muted)}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+
+/* cards and headings */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--accent-card,var(--c1))}
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px}
+.card-h h2{font-size:16px;font-weight:800;letter-spacing:-.01em;margin:0;color:var(--accent-card,var(--c1))}
+.card-h h2::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent-card,var(--c1));margin-right:8px;vertical-align:1px}
+.note{color:var(--muted);font-size:12px;margin:-4px 0 10px}
+.chart{position:relative;height:290px}
+.chart.tall{height:360px}
+.scroll{overflow-x:auto;border-radius:10px}
+
+/* tables */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.num,th.num{text-align:right}
+thead th{background:var(--panel2);font-weight:800;font-size:12.5px;position:sticky;top:0;z-index:1}
+thead th:nth-child(8n+1){color:var(--c1)}
+thead th:nth-child(8n+2){color:var(--c2)}
+thead th:nth-child(8n+3){color:var(--c3)}
+thead th:nth-child(8n+4){color:var(--c4)}
+thead th:nth-child(8n+5){color:var(--c5)}
+thead th:nth-child(8n+6){color:var(--c6)}
+thead th:nth-child(8n+7){color:var(--c7)}
+thead th:nth-child(8n+8){color:var(--c8)}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{filter:brightness(1.15)}
+th.sorted-asc::after{content:" ▲";font-size:9px}
+th.sorted-desc::after{content:" ▼";font-size:9px}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:hover td{background:color-mix(in srgb,var(--c1) 10%,var(--panel))}
+tbody td:first-child{font-weight:700;color:var(--ink)}
+tr.sel td{background:color-mix(in srgb,var(--c2) 16%,var(--panel))!important}
+tr.clickable{cursor:pointer}
+td.empty{text-align:center;color:var(--muted);padding:24px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid currentColor;margin:1px 3px 1px 0;white-space:nowrap;background:color-mix(in srgb,currentColor 10%,transparent)}
+.tag.crit{color:var(--bad)}.tag.warn{color:var(--warn)}.tag.ok{color:var(--good)}
+.bar{height:7px;min-width:70px;background:var(--line);border-radius:6px;overflow:hidden;display:inline-block;width:90px;vertical-align:middle;margin-left:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:6px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer}
+.chip b{font-weight:800;color:var(--c1)}
+.chip.on{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 22%,transparent),color-mix(in srgb,var(--c2) 22%,transparent));border-color:var(--c1)}
+.inline{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inline label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.inline select,.inline input{min-width:140px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.field input{width:100%}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.empty-note{color:var(--muted);padding:18px 4px;font-size:13px}
+.detail-h{font-weight:800;color:var(--c6);font-size:18px}
+.insight{display:flex;flex-wrap:wrap;gap:10px}
+.insight span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px}
+.insight b{color:var(--c4)}
+
+/* modal and toast */
+.modal{position:fixed;inset:0;background:rgba(10,15,31,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:720px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal-box h2{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--c4)}
+.modal-box pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;color:var(--ink);white-space:pre}
+.modal-box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.modal-box .btn{color:var(--ink);background:var(--panel2);border-color:var(--line)}
+.modal-box .btn.primary{color:#fff}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#e2e8f0;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90vw;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .topbar,main,.filters{padding-left:14px;padding-right:14px}
+  .tabs{padding:10px 12px 0}
+  .view{padding:12px}
+}
+@media print{
+  .topbar,.filters,.tabs,.modal,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .view{display:flex!important;border:0;padding:0}
+  .card,.kpi{break-inside:avoid;box-shadow:none}
+  main{padding:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* region card, laid out as the mockup: summary tiles, donut and share bars */
+.region-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.region-tile{border:2px solid;border-radius:12px;padding:10px 12px;background:var(--panel2);min-width:0}
+.rt-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rt-value{font-size:15px;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.region-body{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1.3fr);gap:18px;align-items:center}
+.region-donut{height:230px}
+.region-bars{display:grid;gap:10px}
+.region-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;background:none;border:0;padding:4px 6px;border-radius:8px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.region-row:hover{background:var(--panel2)}
+.region-row.on{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--c6)}
+.rr-name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.rr-bar i{display:block;height:100%;border-radius:8px}
+.rr-val{font-weight:700;font-size:12.5px;text-align:right;color:var(--muted)}
+@media (max-width:760px){.region-body{grid-template-columns:1fr}.region-tiles{grid-template-columns:1fr}}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <div class="title">Ecommerce FP&amp;A dashboard</div>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="sub" id="scope"></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn icon" id="themeBtn" type="button" aria-label="Toggle theme">◐ Auto</button>
+    <button class="btn" id="resetBtn" type="button">Reset filters</button>
+    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="settings">
+    <label>Country <select id="country" aria-label="Country"></select></label>
+    <label>Currency <select id="currency" aria-label="Display currency"></select></label>
+    <label>Rate <input type="number" id="rate" class="rate" step="0.0001" min="0" value="1" aria-label="Exchange rate from data currency"></label>
+    <span class="muted-label" id="rateLabel"></span>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="controls">
+    <label>Period
+      <select id="preset">
+        <option value="last30">Last 30 days</option>
+        <option value="last90">Last 90 days</option>
+        <option value="last365" selected>Last 12 months</option>
+        <option value="all">All data</option>
+        <option value="custom">Custom range</option>
+      </select>
+    </label>
+    <span id="customWrap" class="controls" hidden>
+      <label>From <input type="date" id="from"></label>
+      <label>To <input type="date" id="to"></label>
+    </span>
+    <label>Compare with
+      <select id="cmp">
+        <option value="prior" selected>Prior period</option>
+        <option value="ly">Same period last year</option>
+      </select>
+    </label>
+    <label>Channel <select id="ch"></select></label>
+    <label>Region <select id="rg"></select></label>
+    <label>Category <select id="cat"></select></label>
+    
+  </div>
+  <div class="controls" style="margin-top:10px">
+    <span class="note" style="margin:0;font-weight:700">Chart selections:</span>
+    <span class="chips" id="activeFilters"></span>
+  </div>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-view="sales" role="tab">Sales &amp; revenue</button>
+  <button class="tab" data-view="profit" role="tab">Profitability</button>
+  <button class="tab" data-view="pl" role="tab">P&amp;L &amp; cash</button>
+  <button class="tab" data-view="ops" role="tab">Operations</button>
+  <button class="tab" data-view="inv" role="tab">Inventory</button>
+</nav>
+
+<main>
+
+  <!-- SALES & REVENUE -->
+  <section class="view on" id="view-sales">
+    <div class="kpis" id="kpis-sales"></div>
+    <div class="grid">
+      <div class="card" style="--accent-card:var(--c1);grid-column:1/-1">
+        <div class="card-h">
+          <h2 id="trendTitle">Trend</h2>
+          <div class="inline">
+            <label>Metric <select id="trendMetric"></select></label>
+            <label>Grain
+              <select id="trendGrain">
+                <option value="day">Daily</option>
+                <option value="week" selected>Weekly</option>
+                <option value="month">Monthly</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="chart tall"><canvas id="chTrend"></canvas></div>
+      </div>
+      <div class="card" style="--accent-card:var(--c2)"><div class="card-h"><h2>Revenue by channel</h2></div><div class="chart"><canvas id="chChannel"></canvas></div></div>
+      <div class="card" style="--accent-card:var(--c5)"><div class="card-h"><h2>Revenue by category</h2></div><div class="chart"><canvas id="chCategory"></canvas></div></div>
+      <div class="card region-card" style="--accent-card:var(--c4)">
+        <div class="card-h"><h2>Revenue by region</h2></div>
+        <div class="region-tiles" id="regionTiles"></div>
+        <div class="region-body">
+          <div class="chart region-donut"><canvas id="chRegion"></canvas></div>
+          <div class="region-bars" id="regionBars"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="--accent-card:var(--c3)">
+      <div class="card-h"><h2>Product performance</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblProducts" type="button">Copy table</button></div>
+      <div class="scroll"><table id="tblProducts"></table></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c6)">
+      <div class="card-h"><h2>Promotions and coupon usage</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblPromo" type="button">Copy table</button></div>
+      <p class="note">AOV is compared with orders that had no code. Profit per order is after COGS, fees, shipping, packaging, ads and returns.</p>
+      <div class="scroll"><table id="tblPromo"></table></div>
+    </div>
+  </section>
+
+  <!-- PROFITABILITY -->
+  <section class="view" id="view-profit">
+    <div class="kpis" id="kpis-profit"></div>
+    <div class="grid">
+      <div class="card" style="--accent-card:var(--c4)">
+        <div class="card-h"><h2>Unit economics per order</h2></div>
+        <p class="note">Returns reverse revenue. Half of the COGS on returned items is written off.</p>
+        <div class="scroll"><table id="tblUnit"></table></div>
+      </div>
+      <div class="card" style="--accent-card:var(--c2)">
+        <div class="card-h"><h2>Contribution by channel</h2></div>
+        <div class="chart"><canvas id="chChannelCM"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="--accent-card:var(--c7)">
+      <div class="card-h"><h2>Price and cost simulator</h2><button class="btn" id="simReset" type="button" style="color:var(--ink);background:var(--panel2);border-color:var(--line)">Reset</button></div>
+      <p class="note">Applies to the current selection. Price changes scale revenue and fees. Cost changes scale COGS. Ad spend and shipping stay fixed.</p>
+      <div class="inputs">
+        <label class="field">Price change <span id="simPriceVal">0%</span>
+          <input type="range" id="simPrice" min="-20" max="20" step="1" value="0"></label>
+        <label class="field">COGS change <span id="simCostVal">0%</span>
+          <input type="range" id="simCost" min="-20" max="20" step="1" value="0"></label>
+      </div>
+      <div id="simOut" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c5)">
+      <div class="card-h"><h2>Margin by product</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblMargin" type="button">Copy table</button></div>
+      <div class="scroll"><table id="tblMargin"></table></div>
+    </div>
+  </section>
+
+  <!-- P&L & CASH -->
+  <section class="view" id="view-pl">
+    <div class="card" style="--accent-card:var(--c6)">
+      <div class="card-h"><h2>Budget and cost assumptions</h2></div>
+      <div class="inputs">
+        <label class="field">Fixed overhead per month
+          <input type="number" id="plOverhead" value="14000" min="0" step="500"></label>
+        <label class="field">Budget growth vs same month last year (%)
+          <input type="number" id="plGrowth" value="15" step="0.5"></label>
+        <label class="field">Budget contribution margin (%)
+          <input type="number" id="plBudgetCM" value="18" step="0.5"></label>
+      </div>
+      <p class="note" style="margin-top:10px">Budget is prior-year revenue for each month times the growth assumption. Inventory purchases are company-wide, so they are not filtered by channel or region.</p>
+    </div>
+    <div class="kpis" id="kpis-pl"></div>
+    <div class="card" style="--accent-card:var(--c1)">
+      <div class="card-h"><h2>Actual, budget and prior year by month</h2></div>
+      <div class="chart tall"><canvas id="chPL"></canvas></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c3)">
+      <div class="card-h"><h2>Monthly P&amp;L and cash flow</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblPL" type="button">Copy table</button></div>
+      <div class="scroll"><table id="tblPL"></table></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c8)">
+      <div class="card-h"><h2>Variance commentary</h2></div>
+      <ul id="plNotes" style="margin:0;padding-left:18px;display:grid;gap:6px"></ul>
+    </div>
+  </section>
+
+  <!-- OPERATIONS -->
+  <section class="view" id="view-ops">
+    <div class="kpis" id="kpis-ops"></div>
+    <div class="grid">
+      <div class="card" style="--accent-card:var(--c5)">
+        <div class="card-h"><h2>Returns by reason</h2></div>
+        <div class="chart"><canvas id="chReturns"></canvas></div>
+      </div>
+      <div class="card" style="--accent-card:var(--c2)">
+        <div class="card-h"><h2>Average fulfilment days by channel</h2></div>
+        <div class="chart"><canvas id="chFulfil"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="--accent-card:var(--c7)">
+      <div class="card-h"><h2>Return reasons</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblReturns" type="button">Copy table</button></div>
+      <div class="scroll"><table id="tblReturns"></table></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c4)">
+      <div class="card-h"><h2>Fulfilment and shipping by channel</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblChannelOps" type="button">Copy table</button></div>
+      <p class="note">Late means more than three days from order to dispatch.</p>
+      <div class="scroll"><table id="tblChannelOps"></table></div>
+    </div>
+    <div class="card" style="--accent-card:var(--c6)">
+      <div class="card-h"><h2>Daily operations log</h2><button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblDaily" type="button">Copy table</button></div>
+      <p class="note">The 14 most recent days in the selected period.</p>
+      <div class="scroll"><table id="tblDaily"></table></div>
+    </div>
+  </section>
+
+  <!-- INVENTORY -->
+  <section class="view" id="view-inv">
+    <div class="kpis" id="kpis-inv"></div>
+    <div class="card" style="--accent-card:var(--c4)">
+      <div class="card-h">
+        <h2>Inventory list</h2>
+        <div class="inline">
+          <span class="muted" id="invCount"></span>
+          <button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblInv" type="button">Copy table</button>
+        </div>
+      </div>
+      <div class="chips" id="invChips" style="margin-bottom:12px"></div>
+      <div class="inline" style="margin-bottom:12px">
+        <input type="search" id="invSearch" placeholder="Search SKU or product" aria-label="Search inventory">
+        <select id="invStatus" aria-label="Status"></select>
+        <select id="invCat" aria-label="Category"></select>
+        <select id="invSup" aria-label="Supplier"></select>
+        <select id="invWh" aria-label="Warehouse"></select>
+      </div>
+      <p class="note">Click a row to see its balance history and movements. Days on hand and turns use sales in the selected period. Reorder point covers lead time plus seven days of sales.</p>
+      <div class="scroll"><table id="tblInv"></table></div>
+    </div>
+
+    <div class="card" id="detail" hidden style="--accent-card:var(--c6)">
+      <div class="card-h">
+        <div>
+          <h2 id="detailTitle"></h2>
+          <div class="sub" id="detailMeta"></div>
+        </div>
+        <button class="btn" id="clearSel" type="button" style="color:var(--ink);background:var(--panel2);border-color:var(--line)">Close</button>
+      </div>
+      <div class="kpis" id="detailKpis" style="margin-bottom:12px"></div>
+      <div class="chart"><canvas id="chBalance"></canvas></div>
+    </div>
+
+    <div class="card" style="--accent-card:var(--c1)">
+      <div class="card-h"><h2>Stock movements</h2></div>
+      <div class="inline" style="margin-bottom:12px">
+        <select id="mSku" aria-label="SKU"></select>
+        <select id="mType" aria-label="Movement type"></select>
+        <input type="search" id="mSearch" placeholder="Search reference" aria-label="Search references">
+      </div>
+      <div class="grid" style="grid-template-columns:minmax(260px,1fr) 2fr;margin-bottom:12px">
+        <div class="chart"><canvas id="chMoves"></canvas></div>
+        <div class="scroll"><table id="tblMoves"></table></div>
+      </div>
+      <div class="pager">
+        <span id="mInfo"></span>
+        <button class="btn" id="mPrev" type="button" style="color:var(--ink);background:var(--panel2);border-color:var(--line)">Previous</button>
+        <button class="btn" id="mNext" type="button" style="color:var(--ink);background:var(--panel2);border-color:var(--line)">Next</button>
+      </div>
+    </div>
+
+    <div class="card" style="--accent-card:var(--c3)">
+      <div class="card-h">
+        <div>
+          <h2>Suggested purchase orders</h2>
+          <div class="sub" id="poCount"></div>
+        </div>
+        <button class="btn" style="color:var(--ink);background:var(--panel2);border-color:var(--line)" data-copy="tblPO" type="button">Copy table</button>
+      </div>
+      <div class="scroll"><table id="tblPO"></table></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Template dialog -->
+<div class="modal" id="tplModal" hidden role="dialog" aria-labelledby="tplTitle" aria-modal="true">
+  <div class="modal-box">
+    <h2 id="tplTitle">CSV template for orders</h2>
+    <p class="note">Save this as a .csv file and fill in one row per order line. Required columns: date, channel, sku, quantity and unit_price. Dates can be YYYY-MM-DD. Other columns are optional and default to zero. Column names are not case-sensitive.</p>
+    <pre id="tplText"></pre>
+    <div class="row">
+      <button class="btn" id="tplCopy" type="button">Copy template</button>
+      <button class="btn primary" id="tplClose" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Dataset layer. DATA is rebuilt whenever a CSV is uploaded or the sample is restored. */
+let DATA = null;
+const pad2 = (n) => String(n).padStart(2, "0");
+const ymdOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+
+/* Embedded sample: 2 years of orders, traffic and a simulated inventory ledger */
+function makeSample() {
+  let seed = 42;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const wpick = (list) => {
+    let r = rnd() * list.reduce((s, x) => s + x.w, 0);
+    for (const x of list) if ((r -= x.w) <= 0) return x;
+    return list[list.length - 1];
+  };
+  const DAYS = 730;
+  const END = new Date(2026, 11, 22);
+  const START = new Date(END); START.setDate(END.getDate() - (DAYS - 1));
+  const dateOf = (i) => { const d = new Date(START); d.setDate(START.getDate() + i); return d; };
+  const CH = [
+    { id: "Website", w: 3, fee: 0.03, ad: 0.12 }, { id: "Shopify", w: 2.5, fee: 0.029, ad: 0.10 },
+    { id: "Amazon", w: 3, fee: 0.15, ad: 0.03 }, { id: "Social", w: 2, fee: 0.03, ad: 0.14 },
+    { id: "Marketplace", w: 1.5, fee: 0.12, ad: 0.03 }
+  ];
+  const REG = [{ id: "North America", w: 4 }, { id: "Europe", w: 2.5 }, { id: "Middle East", w: 1 }, { id: "Asia", w: 1.5 }];
+  const PRODUCTS = [
+    { sku: "TEE-001", name: "Classic tee", cat: "Apparel", price: 29, cogs: 9, supplier: "Textile Co", lead: 21, w: 3, wh: "Main DC (US)" },
+    { sku: "HOD-002", name: "Hoodie", cat: "Apparel", price: 58, cogs: 19, supplier: "Textile Co", lead: 30, w: 1, wh: "Main DC (US)" },
+    { sku: "BTL-010", name: "Steel bottle", cat: "Home", price: 34, cogs: 11, supplier: "Metalworks", lead: 14, w: 2, wh: "West 3PL" },
+    { sku: "BAG-020", name: "Canvas tote", cat: "Accessories", price: 22, cogs: 6, supplier: "Bags Ltd", lead: 18, w: 1, wh: "Main DC (US)" },
+    { sku: "CAN-030", name: "Scented candle", cat: "Home", price: 26, cogs: 8, supplier: "Wax & Co", lead: 25, w: 2, wh: "EU Hub" },
+    { sku: "CAP-040", name: "Cap", cat: "Accessories", price: 19, cogs: 5, supplier: "Bags Ltd", lead: 12, w: 1.5, wh: "Main DC (US)" },
+    { sku: "MAT-050", name: "Yoga mat", cat: "Fitness", price: 45, cogs: 15, supplier: "Fitness Supply", lead: 28, w: 1, wh: "West 3PL" }
+  ];
+  const REASONS = ["Wrong size", "Damaged in transit", "Not as described", "Changed mind", "Late delivery"];
+  const RW = [3, 1.2, 1.5, 3, 1];
+  const COUPONS = ["WELCOME10", "SUMMER15", "SAVE20"];
+  const orders = [];
+  const traffic = {};
+  CH.forEach((c) => { traffic[c.id] = {}; });
+  const counts = {};
+  CH.forEach((c) => { counts[c.id] = new Array(DAYS).fill(0); });
+  for (let i = 0; i < DAYS; i++) {
+    const d = dateOf(i);
+    const season = 1 + 0.25 * Math.sin((i / 365) * 2 * Math.PI) + (d.getMonth() >= 10 ? 0.35 : 0);
+    const growth = 1 + (i / DAYS) * 0.35;
+    const n = Math.round(38 * season * growth * (0.8 + rnd() * 0.4));
+    for (let j = 0; j < n; j++) {
+      const pw = wpick(PRODUCTS.map((p, idx) => ({ ...p, w: p.w, idx })));
+      const ch = wpick(CH), rg = wpick(REG);
+      const qty = 1 + Math.floor(rnd() * rnd() * 4);
+      const disc = rnd() < 0.22 ? pick([0.1, 0.15, 0.2]) : 0;
+      const gross = pw.price * qty, net = gross * (1 - disc);
+      const ship = (ch.id === "Amazon" ? 0 : rg.id === "Asia" ? 9 : 6) + (rnd() < 0.2 ? 2 : 0);
+      const returned = rnd() < 0.07;
+      const reason = returned ? wpick(REASONS.map((r, k) => ({ r, w: RW[k] }))).r : null;
+      const fd = Math.min(7, 1 + ((i * 7 + qty * 3 + ch.id.length) % 5) + (ch.id === "Marketplace" ? 1 : 0));
+      counts[ch.id][i]++;
+      orders.push({
+        date: ymdOf(d), ch: ch.id, rg: rg.id, cat: pw.cat, sku: pw.sku, name: pw.name,
+        qty, gross, disc, net, cogs: pw.cogs * qty, ship, fees: net * ch.fee + 0.3, pack: 1.2 * qty,
+        ad: net * ch.ad, returned, reason, fd, coupon: disc > 0 ? pick(COUPONS) : ""
+      });
+    }
+  }
+  CH.forEach((c) => {
+    for (let i = 0; i < DAYS; i++) {
+      const o = counts[c.id][i];
+      traffic[c.id][ymdOf(dateOf(i))] = {
+        s: Math.round(o / (0.018 + rnd() * 0.014)),
+        c: Math.round(o / (0.36 + rnd() * 0.1))
+      };
+    }
+  });
+  return {
+    orders,
+    products: PRODUCTS.map(({ w, ...p }) => p),
+    channels: CH.map((c) => c.id),
+    regions: REG.map((r) => r.id),
+    warehouses: ["Main DC (US)", "West 3PL", "EU Hub"],
+    reasons: REASONS,
+    traffic,
+    source: "embedded sample"
+  };
+}
+
+/* Index raw rows into the arrays the views read, and simulate stock movements */
+function buildDataset(input) {
+  const dates = input.orders.map((o) => o.date).sort();
+  const START = parseKey(dates[0]), END = parseKey(dates[dates.length - 1]);
+  const DAYS = Math.round((END - START) / 864e5) + 1;
+  const dateOf = (i) => { const d = new Date(START); d.setDate(START.getDate() + i); return d; };
+  const KEYS = Array.from({ length: DAYS }, (_, i) => ymdOf(dateOf(i)));
+  const KEY_INDEX = Object.fromEntries(KEYS.map((k, i) => [k, i]));
+  const PRODUCTS = input.products.map((p, idx) => ({ ...p, idx }));
+  const skuIdx = Object.fromEntries(PRODUCTS.map((p) => [p.sku, p.idx]));
+  const ORDERS = input.orders.map((o) => ({ ...o, i: KEY_INDEX[o.date], k: o.date, p: skuIdx[o.sku] }));
+
+  /* traffic: supplied, or estimated from orders when no traffic file is provided */
+  const sessions = {}, carts = {}, counts = {};
+  input.channels.forEach((ch) => { sessions[ch] = new Array(DAYS).fill(0); carts[ch] = new Array(DAYS).fill(0); counts[ch] = new Array(DAYS).fill(0); });
+  ORDERS.forEach((o) => { if (counts[o.ch]) counts[o.ch][o.i]++; });
+  input.channels.forEach((ch) => {
+    for (let i = 0; i < DAYS; i++) {
+      const t = input.traffic && input.traffic[ch] && input.traffic[ch][KEYS[i]];
+      const o = counts[ch][i];
+      if (t) { sessions[ch][i] = t.s; carts[ch][i] = t.c; }
+      else { sessions[ch][i] = o ? Math.round(o / 0.025) : 0; carts[ch][i] = o ? Math.round(o / 0.4) : 0; }
+    }
+  });
+
+  /* inventory simulation: sales, returns restocked after 14 days, receipts and cycle-count adjustments */
+  const sold = PRODUCTS.map(() => new Array(DAYS).fill(0));
+  const back = PRODUCTS.map(() => new Array(DAYS).fill(0));
+  ORDERS.forEach((o) => {
+    if (o.p === undefined) return;
+    sold[o.p][o.i] += o.qty;
+    if (o.returned && o.reason !== "Damaged in transit" && o.i + 14 < DAYS) back[o.p][o.i + 14] += o.qty;
+  });
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const MOVES = [];
+  const push = (i, sku, type, qty, ref) => MOVES.push({ i, k: KEYS[i], sku, type, qty, ref });
+  PRODUCTS.forEach((p) => {
+    const pi = p.idx;
+    let bal = 300;
+    const trail = (d, n) => {
+      let s = 0, c = 0;
+      for (let j = Math.max(0, d - n); j < d; j++) { s += sold[pi][j]; c++; }
+      return c ? s / c : 1;
+    };
+    for (let d = 0; d < DAYS; d++) {
+      if (back[pi][d]) { bal += back[pi][d]; push(d, p.sku, "Return", back[pi][d], "RMA restock"); }
+      const avg30 = trail(d, 30), avg14 = trail(d, 14);
+      const scheduled = d % 30 === (pi * 4) % 30;
+      const blocked = p.sku === "CAP-040" && d > DAYS - 60;
+      if (!blocked && (scheduled || bal < 10 * avg14)) {
+        let q = Math.round(avg30 * 35 + rnd() * 20);
+        if (p.sku === "BTL-010" && d > DAYS - 120) q *= 4;
+        if (p.sku === "CAP-040") q = Math.max(1, Math.round(q * 0.25));
+        bal += q;
+        push(d, p.sku, "Receipt", q, `PO-${p.sku.slice(0, 3)}-${d}`);
+      }
+      const s = Math.min(sold[pi][d], bal);
+      if (s) { bal -= s; push(d, p.sku, "Sale", -s, "Shipments"); }
+      if (rnd() < 0.02) {
+        const a = Math.max(-bal, Math.ceil(rnd() * 4) * (rnd() < 0.5 ? -1 : 1));
+        if (a) { bal += a; push(d, p.sku, "Adjustment", a, "Cycle count"); }
+      }
+    }
+    p.stock = Math.round(bal);
+  });
+  MOVES.sort((a, b) => a.i - b.i);
+  const run = {};
+  PRODUCTS.forEach((p) => { run[p.sku] = 300; });
+  MOVES.forEach((m) => { run[m.sku] += m.qty; m.bal = run[m.sku]; });
+  const span = Math.min(90, DAYS);
+  PRODUCTS.forEach((p) => {
+    let s = 0;
+    for (let d = DAYS - span; d < DAYS; d++) s += sold[p.idx][d];
+    p.daily90 = s / span;
+    p.reorder = Math.ceil(p.daily90 * (p.lead + 7));
+    p.safety = Math.ceil(p.daily90 * 7);
+  });
+
+  return {
+    DAYS, KEYS, KEY_INDEX, START, END, dateOf,
+    CHANNELS: input.channels.map((id) => ({ id })),
+    REGIONS: input.regions.map((id) => ({ id })),
+    WAREHOUSES: input.warehouses,
+    PRODUCTS, REASONS: input.reasons.map((r) => ({ id: typeof r === "string" ? r : r.id })),
+    ORDERS, MOVES, sessions, carts,
+    source: input.source, estimated: !input.traffic
+  };
+}
+
+DATA = buildDataset(makeSample());
+
+</script>
+<script>
+/* Shared state, date ranges, metrics, tables, charts and helpers */
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PALETTE = () => ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6", "--c7", "--c8"].map(css);
+
+const CFG = { country: "United States", currency: "USD", locale: "en-US", rate: 1, source: "USD" };
+const FMT_CACHE = {};
+const nf = (kind, dec) => {
+  const key = kind + dec + CFG.locale + CFG.currency;
+  if (!FMT_CACHE[key]) {
+    FMT_CACHE[key] = kind === "short"
+      ? new Intl.NumberFormat(CFG.locale, { style: "currency", currency: CFG.currency, notation: "compact", maximumFractionDigits: 1 })
+      : new Intl.NumberFormat(CFG.locale, { style: "currency", currency: CFG.currency, minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  return FMT_CACHE[key];
+};
+const fmt = {
+  money: (v) => (isFinite(v) ? nf("money", 0).format(v * CFG.rate) : "–"),
+  money2: (v) => (isFinite(v) ? nf("money", 2).format(v * CFG.rate) : "–"),
+  short: (v) => (isFinite(v) ? nf("short", 0).format(v * CFG.rate) : "–"),
+  num: (v) => (isFinite(v) ? Math.round(v).toLocaleString(CFG.locale) : "–"),
+  pct: (v) => (isFinite(v) ? (v * 100).toFixed(1) + "%" : "–"),
+  x: (v) => (isFinite(v) ? v.toFixed(2) + "x" : "–"),
+  days: (v) => (isFinite(v) ? v.toFixed(1) + " d" : "–")
+};
+
+const DEFAULTS = {
+  preset: "last365", from: "", to: "", cmp: "prior", ch: "All", rg: "All", cat: "All",
+  grain: "week", metric: "revenue", theme: "auto"
+};
+const ST = { ...DEFAULTS };
+let CATS = [];
+const CHART_IDS = {};
+
+const fdate = (key) => new Date(key + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/* ---- date ranges (index ranges into DATA.KEYS) ---- */
+function currentRange() {
+  const last = DATA.DAYS - 1;
+  if (ST.preset === "custom" && ST.from && ST.to) {
+    let a = DATA.KEYS.findIndex((k) => k >= ST.from);
+    let b = DATA.KEYS.findLastIndex((k) => k <= ST.to);
+    if (a < 0) a = 0;
+    if (b < 0) b = last;
+    if (a > b) [a, b] = [b, a];
+    return [a, b];
+  }
+  const clip = (n) => Math.max(0, n);
+  const presets = { last30: [clip(last - 29), last], last90: [clip(last - 89), last], last365: [clip(last - 364), last], all: [0, last] };
+  return presets[ST.preset] || presets.last365;
+}
+function comparisonRange([a, b]) {
+  const L = b - a + 1;
+  if (ST.cmp === "ly") return a - 365 >= 0 ? [a - 365, b - 365] : null;
+  return a - L >= 0 ? [a - L, a - 1] : null;
+}
+const cmpLabel = () => (ST.cmp === "ly" ? "same period last year" : "prior period");
+
+/* ---- rows and sums ---- */
+function rowsIn([a, b], ignore) {
+  return DATA.ORDERS.filter((o) => o.i >= a && o.i <= b &&
+    (ignore === "ch" || ST.ch === "All" || o.ch === ST.ch) &&
+    (ignore === "rg" || ST.rg === "All" || o.rg === ST.rg) &&
+    (ignore === "cat" || ST.cat === "All" || o.cat === ST.cat));
+}
+function econ(o) {
+  const rev = o.returned ? 0 : o.net;
+  const cogs = o.returned ? o.cogs * 0.5 : o.cogs;
+  return { rev, cogs, contrib: rev - cogs - o.ship - o.fees - o.pack - o.ad };
+}
+const ZERO = () => ({
+  orders: 0, units: 0, gross: 0, disc: 0, net: 0, rev: 0, cogs: 0, cogsFull: 0, ship: 0, fees: 0, pack: 0, ad: 0,
+  contrib: 0, returns: 0, fd: 0, late: 0, cOrders: 0, cRev: 0, sessions: 0, carts: 0
+});
+function addRow(s, o) {
+  const e = econ(o);
+  s.orders++; s.units += o.qty; s.gross += o.gross; s.disc += o.gross - o.net; s.net += o.net;
+  s.rev += e.rev; s.cogs += e.cogs; s.cogsFull += o.cogs; s.ship += o.ship; s.fees += o.fees; s.pack += o.pack;
+  s.ad += o.ad; s.contrib += e.contrib; if (o.returned) s.returns++;
+  s.fd += o.fd; if (o.fd > 3) s.late++;
+  if (o.coupon) { s.cOrders++; s.cRev += o.net; }
+  return s;
+}
+function addTraffic(s, [a, b]) {
+  DATA.CHANNELS.forEach((c) => {
+    if (ST.ch !== "All" && ST.ch !== c.id) return;
+    for (let i = a; i <= b; i++) { s.sessions += DATA.sessions[c.id][i]; s.carts += DATA.carts[c.id][i]; }
+  });
+  return s;
+}
+function sumRange(range) {
+  const s = ZERO();
+  rowsIn(range).forEach((o) => addRow(s, o));
+  return addTraffic(s, range);
+}
+function finalize(s) {
+  const m = { ...s };
+  const n = s.orders;
+  m.rev = s.rev;
+  m.aov = n ? s.net / n : NaN;
+  m.upo = n ? s.units / n : NaN;
+  m.retRate = n ? s.returns / n : NaN;
+  m.discRate = s.gross ? s.disc / s.gross : NaN;
+  m.gm = s.net ? (s.net - s.cogsFull) / s.net : NaN;
+  m.cm = s.rev ? s.contrib / s.rev : NaN;
+  m.ppo = n ? s.contrib / n : NaN;
+  m.cpo = n ? (s.cogs + s.ship + s.fees + s.pack + s.ad) / n : NaN;
+  m.adShare = s.net ? s.ad / s.net : NaN;
+  m.roas = s.ad ? s.net / s.ad : NaN;
+  m.beRoas = s.contrib + s.ad > 0 ? s.rev / (s.contrib + s.ad) : NaN;
+  m.fd = n ? s.fd / n : NaN;
+  m.lateRate = n ? s.late / n : NaN;
+  m.conv = s.sessions ? n / s.sessions : NaN;
+  m.abandon = s.carts ? Math.max(0, 1 - n / s.carts) : NaN;
+  m.cShare = s.net ? s.cRev / s.net : NaN;
+  m.cAov = s.cOrders ? s.cRev / s.cOrders : NaN;
+  return m;
+}
+function mergeInto(t, s) { Object.keys(t).forEach((k) => { t[k] += s[k]; }); return t; }
+function groupSums(rows, keyFn) {
+  const out = {};
+  rows.forEach((o) => { const k = keyFn(o); if (!out[k]) out[k] = ZERO(); addRow(out[k], o); });
+  return out;
+}
+
+/* ---- daily and bucketed series ---- */
+function dailySums([a, b]) {
+  const L = b - a + 1;
+  const days = Array.from({ length: L }, () => ZERO());
+  rowsIn([a, b]).forEach((o) => addRow(days[o.i - a], o));
+  for (let j = 0; j < L; j++) addTraffic(days[j], [a + j, a + j]);
+  return days;
+}
+function bucketKey(i, grain) {
+  const key = DATA.KEYS[i];
+  if (grain === "month") return key.slice(0, 7);
+  if (grain === "week") {
+    const d = new Date(key + "T00:00");
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  return key;
+}
+function bucketLabel(key, grain) {
+  if (grain === "month") return new Date(key + "-01T00:00").toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+  return new Date(key + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+function bucketSeries([a, b], grain) {
+  const map = new Map();
+  const L = b - a + 1;
+  const days = dailySums([a, b]);
+  for (let j = 0; j < L; j++) {
+    const key = bucketKey(a + j, grain);
+    if (!map.has(key)) map.set(key, ZERO());
+    mergeInto(map.get(key), days[j]);
+  }
+  return [...map.entries()].map(([key, s]) => ({ key, s }));
+}
+
+/* ---- metric catalogue (used by KPIs, trend and comparisons) ---- */
+const METRICS = {
+  revenue: { label: "Net revenue", f: (m) => m.rev, fmt: fmt.money },
+  orders: { label: "Orders", f: (m) => m.orders, fmt: fmt.num },
+  aov: { label: "Avg order value", f: (m) => m.aov, fmt: fmt.money2 },
+  upo: { label: "Units per order", f: (m) => m.upo, fmt: (v) => (isFinite(v) ? v.toFixed(2) : "–") },
+  contrib: { label: "Contribution", f: (m) => m.contrib, fmt: fmt.money },
+  cm: { label: "Contribution margin", f: (m) => m.cm, fmt: fmt.pct, rate: true },
+  gm: { label: "Gross margin", f: (m) => m.gm, fmt: fmt.pct, rate: true },
+  conv: { label: "Conversion rate", f: (m) => m.conv, fmt: fmt.pct, rate: true },
+  abandon: { label: "Cart abandonment", f: (m) => m.abandon, fmt: fmt.pct, rate: true, good: "down" },
+  returns: { label: "Return rate", f: (m) => m.retRate, fmt: fmt.pct, rate: true, good: "down" },
+  discRate: { label: "Discount rate", f: (m) => m.discRate, fmt: fmt.pct, rate: true, good: "down" },
+  fd: { label: "Avg fulfilment days", f: (m) => m.fd, fmt: fmt.days, good: "down" },
+  roas: { label: "ROAS", f: (m) => m.roas, fmt: fmt.x },
+  ppo: { label: "Profit per order", f: (m) => m.ppo, fmt: fmt.money2 }
+};
+
+/* Comparison delta, colored by whether the change is good for the business */
+function deltaHTML(def, cur, prev) {
+  if (prev == null || !isFinite(prev) || !isFinite(cur)) return '<span class="muted">No comparison data</span>';
+  const up = (def.good || "up") === "up";
+  if (def.rate) {
+    const pts = (cur - prev) * 100;
+    const good = up ? pts >= 0 : pts <= 0;
+    return `<span class="${good ? "good" : "bad"}">${pts >= 0 ? "▲" : "▼"} ${Math.abs(pts).toFixed(1)} pts</span>`;
+  }
+  if (!prev) return '<span class="muted">n/a</span>';
+  const c = (cur - prev) / Math.abs(prev);
+  const good = up ? c >= 0 : c <= 0;
+  return `<span class="${good ? "good" : "bad"}">${c >= 0 ? "▲" : "▼"} ${Math.abs(c * 100).toFixed(1)}%</span>`;
+}
+function kpiTile(key, M, P, extra = {}) {
+  const def = METRICS[key];
+  const cur = def.f(M);
+  const prev = P ? def.f(P) : null;
+  const prevTxt = prev != null && isFinite(prev) ? `Comparison ${def.fmt(prev)}` : "";
+  return `<div class="kpi"><div class="kpi-label">${extra.label || def.label}</div>` +
+    `<div class="kpi-value">${def.fmt(cur)}</div>` +
+    `<div class="kpi-delta">${deltaHTML(def, cur, prev)}</div>` +
+    `<div class="kpi-prev">${prevTxt}</div></div>`;
+}
+
+/* ---- tables with sortable headers ---- */
+const SORT = {};
+function table(id, cols, rows, opts = {}) {
+  const st = SORT[id] || (SORT[id] = { key: opts.sort || cols[0].key, dir: -1 });
+  const data = rows.slice();
+  const col = opts.noSort ? null : cols.find((c) => c.key === st.key);
+  if (col) {
+    const val = (r) => (col.sortBy ? col.sortBy(r) : r[col.key]);
+    data.sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (typeof x === "string") return x.localeCompare(y) * st.dir;
+      const xn = isFinite(x) ? x : -Infinity, yn = isFinite(y) ? y : -Infinity;
+      return (xn - yn) * st.dir;
+    });
+  }
+  const head = cols.map((c) => {
+    const cls = [c.num === false ? "" : "num", c.sort === false ? "" : "sortable",
+      st.key === c.key ? (st.dir > 0 ? "sorted-asc" : "sorted-desc") : ""].filter(Boolean).join(" ");
+    return `<th class="${cls}" data-k="${c.key}">${c.label}</th>`;
+  }).join("");
+  const view = opts.size ? data.slice((opts.page || 0) * opts.size, ((opts.page || 0) + 1) * opts.size) : data;
+  const body = view.map((r) => {
+    const onclick = opts.rowId ? ` data-row="${opts.rowId(r)}"` : "";
+    return `<tr${onclick} class="${opts.rowClass ? opts.rowClass(r) : ""}">` + cols.map((c) => {
+      const inner = c.cell ? c.cell(r) : c.fmt ? c.fmt(r[c.key], r) : r[c.key];
+      return `<td class="${c.num === false ? "" : "num"}">${inner}</td>`;
+    }).join("") + "</tr>";
+  }).join("");
+  const el = $(id);
+  el._cols = cols;
+  el._rows = data;
+  el.innerHTML =`<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td class="empty" colspan="${cols.length}">No records match the current filters.</td></tr>`}</tbody>`;
+  el.querySelectorAll("th.sortable").forEach((th) => {
+    th.onclick = () => {
+      const k = th.dataset.k;
+      st.dir = st.key === k ? -st.dir : -1;
+      st.key = k;
+      renderAll();
+    };
+  });
+  if (opts.onRowClick) {
+    el.querySelectorAll("tbody tr[data-row]").forEach((tr) => { tr.onclick = () => opts.onRowClick(tr.dataset.row); });
+  }
+  return data;
+}
+
+/* ---- charts ---- */
+const CHARTS = {};
+function chart(id, type, data, extra = {}) {
+  if (CHARTS[id]) CHARTS[id].destroy();
+  const ink = css("--muted"), grid = css("--line");
+  const scaled = ["bar", "line"].includes(type);
+  const scales = scaled ? {
+    x: { grid: { color: grid }, ticks: { color: ink, maxRotation: 0, autoSkip: true } },
+    y: { grid: { color: grid }, ticks: { color: ink, callback: extra.yFmt || undefined }, beginAtZero: true }
+  } : undefined;
+  const options = {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { labels: { color: ink, usePointStyle: true, boxWidth: 8 }, position: extra.legend || "bottom" },
+      tooltip: { backgroundColor: css("--panel"), titleColor: css("--ink"), bodyColor: css("--ink"), borderColor: grid, borderWidth: 1 }
+    },
+    ...(scaled ? { scales } : {}),
+    ...(extra.onClick ? {
+      onClick: extra.onClick,
+      onHover: (e, els) => { if (e.native && e.native.target) e.native.target.style.cursor = els.length ? "pointer" : "default"; }
+    } : {}),
+    ...(extra.options || {})
+  };
+  CHARTS[id] = new Chart($(id), { type, data, options });
+}
+
+/* ---- helpers ---- */
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyCSV(rows, cols) {
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const text = [cols.map((c) => esc(c.label)).join(","), ...rows.map((r) => cols.map((c) => esc(r[c.key])).join(","))].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(`Copied ${rows.length} rows as CSV`);
+  } catch (e) {
+    toast("Clipboard is not available here. Select the table and copy it instead.");
+  }
+}
+function bar(pct, color) {
+  const w = isFinite(pct) ? Math.max(0, Math.min(100, pct * 100)) : 0;
+  return `<div class="bar"><i style="width:${w.toFixed(1)}%;background:${color || css("--accent")}"></i></div>`;
+}
+
+/* ---- click-to-filter helpers ---- */
+function pickIndex(chart, evt, els) {
+  if (els && els.length) return els[0].index;
+  const near = chart.getElementsAtEventForMode(evt.native || evt, "nearest", { intersect: false }, true);
+  return near.length ? near[0].index : -1;
+}
+/* Clicking a segment toggles that channel, category or region in the filter bar */
+function setFilter(dim, value) {
+  if (value === undefined || value === null || value === "") return;
+  const el = $({ ch: "ch", rg: "rg", cat: "cat" }[dim]);
+  el.value = el.value === value ? "All" : value;
+  renderAll();
+}
+/* Clicking a time bucket sets the period to that day, week or month; clicking it again clears the period */
+function setDateBucket(key, grain) {
+  let start = key, end = key;
+  if (grain === "week") { const d = parseKey(key); d.setDate(d.getDate() + 6); end = ymdOf(d); }
+  if (grain === "month") { const [y, m] = key.split("-").map(Number); start = `${key}-01`; end = ymdOf(new Date(y, m, 0)); }
+  if ($("preset").value === "custom" && $("from").value === start && $("to").value === end) {
+    $("preset").value = "last365";
+  } else {
+    $("preset").value = "custom";
+    $("from").value = start;
+    $("to").value = end;
+  }
+  renderAll();
+}
+
+</script>
+<script>
+/* CSV upload: parse an orders file into the dataset format, plus the template text */
+const TEMPLATE_HEADERS = ["date", "channel", "region", "category", "sku", "product", "quantity", "unit_price", "discount", "unit_cost", "shipping", "fees", "packaging", "ad_spend", "returned", "return_reason", "coupon", "fulfil_days"];
+const TEMPLATE_ROWS = [
+  ["2026-01-05", "Shopify", "North America", "Apparel", "TEE-001", "Classic tee", "2", "29.00", "0", "9.00", "6.00", "1.17", "1.20", "3.00", "no", "", "", "2"],
+  ["2026-01-06", "Amazon", "Europe", "Home", "BTL-010", "Steel bottle", "1", "34.00", "3.40", "11.00", "0", "5.10", "1.20", "0.00", "yes", "Damaged in transit", "", "4"]
+];
+const ALIASES = {
+  date: ["date", "order_date"], channel: ["channel", "sales_channel"], region: ["region", "country"],
+  category: ["category", "cat"], sku: ["sku", "product_code"], product: ["product", "product_name", "name"],
+  quantity: ["quantity", "qty", "units"], unit_price: ["unit_price", "price"], discount: ["discount", "discount_amount"],
+  unit_cost: ["unit_cost", "cost"], shipping: ["shipping", "shipping_cost"], fees: ["fees", "payment_fees", "fee"],
+  packaging: ["packaging", "pack"], ad_spend: ["ad_spend", "ads", "marketing"], returned: ["returned", "is_returned"],
+  return_reason: ["return_reason", "reason"], coupon: ["coupon", "coupon_code", "promo"], fulfil_days: ["fulfil_days", "fulfillment_days", "days_to_ship"]
+};
+const REQUIRED = ["date", "channel", "sku", "quantity", "unit_price"];
+
+function parseCSV(text) {
+  const first = text.split(/\r?\n/, 1)[0] || "";
+  const delim = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = [];
+  let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') q = false;
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim() !== ""));
+}
+
+function parseDate(s) {
+  const t = (s || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+  const d = new Date(t);
+  return isNaN(d) ? null : ymdOf(d);
+}
+
+function buildInputFromCSV(text) {
+  const grid = parseCSV(text);
+  if (grid.length < 2) throw new Error("The file needs a header row and at least one order.");
+  const headers = grid[0].map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  const col = {};
+  Object.entries(ALIASES).forEach(([key, names]) => {
+    const idx = headers.findIndex((h) => names.includes(h));
+    if (idx >= 0) col[key] = idx;
+  });
+  const missing = REQUIRED.filter((k) => col[k] === undefined);
+  if (missing.length) throw new Error("Missing required column(s): " + missing.join(", ") + ".");
+  const get = (r, k) => (col[k] === undefined ? "" : (r[col[k]] || "").trim());
+  const num = (r, k, def) => {
+    const s = get(r, k).replace(/[$,£€]/g, "");
+    if (s === "") return def;
+    const v = Number(s);
+    return isNaN(v) ? NaN : v;
+  };
+  const orders = [];
+  let skipped = 0;
+  grid.slice(1).forEach((r) => {
+    const date = parseDate(get(r, "date"));
+    const qty = num(r, "quantity", NaN), price = num(r, "unit_price", NaN);
+    if (!date || !(qty > 0) || !(price >= 0) || !get(r, "sku") || !get(r, "channel")) { skipped++; return; }
+    const gross = qty * price;
+    const disc = Math.min(gross, num(r, "discount", 0) || 0);
+    const net = gross - disc;
+    const unitCost = num(r, "unit_cost", price * 0.4);
+    const returned = /^(y|yes|true|1)$/i.test(get(r, "returned"));
+    const sku = get(r, "sku");
+    orders.push({
+      date, ch: get(r, "channel"), rg: get(r, "region") || "Not specified",
+      cat: get(r, "category") || "Uncategorised", sku, name: get(r, "product") || sku,
+      qty, gross, disc, net, cogs: qty * unitCost,
+      ship: num(r, "shipping", 0) || 0, fees: num(r, "fees", 0) || 0, pack: num(r, "packaging", 0) || 0,
+      ad: num(r, "ad_spend", 0) || 0, returned,
+      reason: returned ? get(r, "return_reason") || "Unspecified" : null,
+      fd: num(r, "fulfil_days", 2) || 2, coupon: get(r, "coupon"), unitPrice: price, unitCost
+    });
+  });
+  if (!orders.length) throw new Error("No valid order rows found. Check the date, quantity, unit_price, sku and channel columns.");
+
+  /* products: average unit price and cost per SKU */
+  const bySku = {};
+  orders.forEach((o) => {
+    const p = bySku[o.sku] || (bySku[o.sku] = { sku: o.sku, name: o.name, cat: o.cat, n: 0, price: 0, cogs: 0, supplier: "Not provided", lead: 21, wh: "Main warehouse" });
+    p.n++; p.price += o.unitPrice; p.cogs += o.unitCost;
+  });
+  const products = Object.values(bySku).map((p) => ({ sku: p.sku, name: p.name, cat: p.cat, supplier: p.supplier, lead: p.lead, wh: p.wh, price: p.price / p.n, cogs: p.cogs / p.n }));
+  const uniq = (f) => [...new Set(orders.map(f).filter(Boolean))];
+  return {
+    orders, products,
+    channels: uniq((o) => o.ch), regions: uniq((o) => o.rg),
+    warehouses: ["Main warehouse"], reasons: uniq((o) => o.reason),
+    traffic: null,
+    source: "uploaded file",
+    skipped
+  };
+}
+
+function templateText() {
+  return [TEMPLATE_HEADERS.join(","), ...TEMPLATE_ROWS.map((r) => r.join(","))].join("\n");
+}
+
+</script>
+<script>
+/* Sales & revenue view */
+/* Each region keeps one colour from the palette, by its place in the region list, so it does not change when the order changes */
+function regionColor(name) {
+  const i = DATA.REGIONS.findIndex((r) => r.id === name);
+  const p = PALETTE();
+  return p[(i < 0 ? 0 : i) % p.length];
+}
+function renderSales() {
+  const M = CTX.M, P = CTX.P;
+  const keys = ["revenue", "orders", "aov", "upo", "conv", "abandon", "discRate", "returns"];
+  $("kpis-sales").innerHTML = keys.map((k) => kpiTile(k, M, P)).join("");
+
+  /* trend: selected metric, current vs comparison, aligned by bucket position */
+  const def = METRICS[ST.metric];
+  const cb = bucketSeries(CTX.cur, ST.grain);
+  const pb = CTX.cmp ? bucketSeries(CTX.cmp, ST.grain) : [];
+  const cur = cb.map((x) => def.f(finalize(x.s)));
+  const prev = cb.map((_, j) => (pb[j] ? def.f(finalize(pb[j].s)) : null));
+  const yFmt = def.rate ? (v) => (v * 100).toFixed(0) + "%" : (v) => (def.rate ? v.toFixed(0) : fmt.short(v));
+  const c = PALETTE();
+  $("trendTitle").textContent = `${def.label}: current vs ${cmpLabel()}`;
+  chart("chTrend", "line", {
+    labels: cb.map((x) => bucketLabel(x.key, ST.grain)),
+    datasets: [
+      { label: "Current", data: cur, borderColor: c[0], backgroundColor: c[0] + "1f", fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 },
+      { label: CTX.cmp ? cmpLabel() : "No comparison", data: prev, borderColor: c[2], borderDash: [6, 4], pointRadius: 0, tension: 0.3, borderWidth: 2 }
+    ]
+  }, {
+    yFmt,
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setDateBucket(cb[i].key, ST.grain); }
+  });
+
+  /* mix: three different charts, each one a filter */
+  /* each dimension chart ignores its own filter, so every option stays visible and can be picked */
+  const dimRows = (key) => Object.entries(groupSums(rowsIn(CTX.cur, key), (o) => o[key])).sort((x, y) => y[1].rev - x[1].rev);
+  const fade = (sel, label, col) => (sel !== "All" && label !== sel ? col + "26" : col);
+  const axis = (fmtFn) => ({
+    x: { grid: { color: css("--line") }, ticks: { color: css("--muted"), callback: fmtFn || undefined } },
+    y: { grid: { display: false }, ticks: { color: css("--ink"), font: { weight: "600" } } }
+  });
+  const e1 = dimRows("ch");
+  const l1 = e1.map((x) => x[0]);
+  chart("chChannel", "bar", {
+    labels: l1,
+    datasets: [
+      { label: "Net revenue", data: e1.map((x) => Math.round(x[1].rev)), backgroundColor: e1.map((x, i) => fade(ST.ch, x[0], c[i % c.length])), borderRadius: 8 },
+      { label: "Contribution", data: e1.map((x) => Math.round(x[1].contrib)), backgroundColor: e1.map((_, i) => c[(i + 3) % c.length] + "80"), borderRadius: 8 }
+    ]
+  }, {
+    options: { indexAxis: "y", scales: axis((v) => fmt.short(v)) },
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setFilter("ch", l1[i]); }
+  });
+  const e2 = dimRows("cat");
+  const l2 = e2.map((x) => x[0]);
+  chart("chCategory", "polarArea", {
+    labels: l2,
+    datasets: [{ label: "Net revenue", data: e2.map((x) => Math.round(x[1].rev)), backgroundColor: e2.map((x, i) => fade(ST.cat, x[0], c[(i + 1) % c.length] + "c0")), borderWidth: 0 }]
+  }, {
+    legend: "right",
+    options: { scales: { r: { ticks: { display: false }, grid: { color: css("--line") } } } },
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setFilter("cat", l2[i]); }
+  });
+  const e3 = dimRows("rg");
+  const l3 = e3.map((x) => x[0]);
+  const totalRev = e3.reduce((t, x) => t + x[1].rev, 0) || NaN;
+  const shareOf = (x) => x[1].rev / totalRev;
+  chart("chRegion", "doughnut", {
+    labels: l3,
+    datasets: [{ data: e3.map((x) => Math.round(x[1].rev)), backgroundColor: e3.map((x, i) => fade(ST.rg, x[0], regionColor(x[0]))), borderWidth: 0 }]
+  }, {
+    legend: "bottom",
+    options: { cutout: "68%" },
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setFilter("rg", l3[i]); }
+  });
+  const top = e3[0], bestCM = e3.slice().sort((x, y) => finalize(y[1]).cm - finalize(x[1]).cm)[0];
+  const tile = (label, value, sub, col) => `<div class="region-tile" style="border-color:${col}"><div class="rt-label">${label}</div><div class="rt-value">${value}</div><div class="rt-sub">${sub}</div></div>`;
+  $("regionTiles").innerHTML = top
+    ? [tile("Top region", top[0], fmt.pct(shareOf(top)) + " of revenue", c[2]),
+       tile("Regions", String(e3.length), "with orders in this period", c[1]),
+       tile("Best margin", bestCM[0], fmt.pct(finalize(bestCM[1]).cm) + " contribution margin", c[3])].join("")
+    : '<div class="note" style="grid-column:1/-1">No region data for these filters.</div>';
+  $("regionBars").innerHTML = e3.map((x, i) => {
+    const sel = ST.rg === x[0];
+    return `<button class="region-row${sel ? " on" : ""}" type="button" data-region="${x[0]}">` +
+      `<span class="rr-name">${x[0]}</span><span class="rr-bar"><i style="width:${(shareOf(x) * 100).toFixed(1)}%;background:${regionColor(x[0])}"></i></span>` +
+      `<span class="rr-val">${fmt.pct(shareOf(x))}</span></button>`;
+  }).join("") || '<div class="note">No region data.</div>';
+  $("regionBars").querySelectorAll("[data-region]").forEach((btn) => { btn.onclick = () => setFilter("rg", btn.dataset.region); });
+
+  /* products and promotions use every filter, including the chart selections */
+  const rows = rowsIn(CTX.cur);
+  /* products */
+  const byP = groupSums(rows, (o) => o.sku);
+  const pRows = DATA.PRODUCTS.filter((p) => byP[p.sku]).map((p) => {
+    const s = byP[p.sku], m = finalize(s);
+    return { sku: p.sku, name: p.name, cat: p.cat, units: s.units, rev: s.rev, share: M.rev ? s.rev / M.rev : 0, gm: m.gm, cm: m.cm, returns: m.retRate };
+  });
+  const cols = [
+    { key: "sku", label: "SKU", num: false },
+    { key: "name", label: "Product", num: false },
+    { key: "cat", label: "Category", num: false },
+    { key: "units", label: "Units", fmt: fmt.num },
+    { key: "rev", label: "Net revenue", fmt: fmt.money },
+    { key: "share", label: "Share", cell: (r) => `${fmt.pct(r.share)} ${bar(r.share)}` },
+    { key: "gm", label: "Gross margin", fmt: fmt.pct },
+    { key: "cm", label: "Contribution margin", fmt: fmt.pct },
+    { key: "returns", label: "Return rate", fmt: fmt.pct }
+  ];
+  SALES_PRODUCTS = table("tblProducts", cols, pRows, { sort: "rev" });
+
+  /* promotions */
+  const byCode = groupSums(rows, (o) => o.coupon || "No code");
+  const base = byCode["No code"] ? finalize(byCode["No code"]) : null;
+  const codes = Object.entries(byCode).map(([code, s]) => {
+    const m = finalize(s);
+    return { code, orders: s.orders, rev: s.net, disc: s.disc, aov: m.aov, lift: base && isFinite(base.aov) && code !== "No code" ? m.aov / base.aov - 1 : NaN, ppo: m.ppo, cm: m.cm };
+  });
+  const pcols = [
+    { key: "code", label: "Code", num: false },
+    { key: "orders", label: "Orders", fmt: fmt.num },
+    { key: "rev", label: "Net revenue", fmt: fmt.money },
+    { key: "disc", label: "Discount given", fmt: fmt.money },
+    { key: "aov", label: "AOV", fmt: fmt.money2 },
+    { key: "lift", label: "AOV vs no code", cell: (r) => (isFinite(r.lift) ? `<span class="${r.lift >= 0 ? "good" : "bad"}">${r.lift >= 0 ? "+" : ""}${(r.lift * 100).toFixed(1)}%</span>` : '<span class="muted">–</span>') },
+    { key: "ppo", label: "Profit per order", fmt: fmt.money2 },
+    { key: "cm", label: "CM %", fmt: fmt.pct }
+  ];
+  SALES_PROMO = table("tblPromo", pcols, codes, { sort: "rev" });
+}
+let SALES_PRODUCTS = [], SALES_PROMO = [];
+
+</script>
+<script>
+/* Profitability view: unit economics, channel and product margins, price and cost simulator */
+Object.assign(METRICS, {
+  cpo: { label: "Cost per order", f: (m) => m.cpo, fmt: fmt.money2, good: "down" },
+  beRoas: { label: "Break-even ROAS", f: (m) => m.beRoas, fmt: fmt.x, good: "down" },
+  adShare: { label: "Ad spend share", f: (m) => m.adShare, fmt: fmt.pct, rate: true, good: "down" }
+});
+
+function renderProfit() {
+  const M = CTX.M, P = CTX.P, S = CTX.S;
+  const keys = ["gm", "cm", "ppo", "cpo", "beRoas", "adShare"];
+  $("kpis-profit").innerHTML = keys.map((k) => kpiTile(k, M, P)).join("");
+
+  /* unit economics per order */
+  const n = M.orders || NaN;
+  const lines = [
+    ["Net revenue (after returns)", S.rev, 1],
+    ["COGS", -S.cogs],
+    ["Shipping", -S.ship],
+    ["Payment and marketplace fees", -S.fees],
+    ["Packaging", -S.pack],
+    ["Advertising", -S.ad],
+    ["Contribution", S.contrib, "total"]
+  ].map(([label, v, t]) => ({ label, v, total: t === "total" || t === 1 }));
+  table("tblUnit", [
+    { key: "label", label: "Line", num: false, sort: false },
+    { key: "perOrder", label: "Per order", fmt: fmt.money2, sort: false },
+    { key: "pctRev", label: "% of revenue", fmt: fmt.pct, sort: false }
+  ], lines.map((l) => ({ label: l.label, perOrder: l.v / n, pctRev: M.rev ? l.v / M.rev : NaN, total: l.total })), {
+    noSort: true,
+    rowClass: (r) => (r.total ? "tot" : "")
+  });
+
+  /* contribution by channel */
+  const rows = rowsIn(CTX.cur);
+  const byCh = groupSums(rows, (o) => o.ch);
+  const chs = Object.entries(byCh).sort((a, b) => b[1].contrib - a[1].contrib);
+  const chMeta = chs.map(([k, s]) => ({ k, contrib: s.contrib, cm: finalize(s).cm }));
+  chart("chChannelCM", "bar", {
+    labels: chMeta.map((x) => x.k),
+    datasets: [{
+      label: "Contribution",
+      data: chMeta.map((x) => Math.round(x.contrib)),
+      backgroundColor: chMeta.map((x) => (x.contrib >= 0 ? css("--c2") : css("--c5"))),
+      borderRadius: 6
+    }]
+  }, {
+    yFmt: (v) => fmt.short(v), legend: "top",
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setFilter("ch", chMeta[i].k); }
+  });
+
+  /* product margins */
+  const byP = groupSums(rows, (o) => o.sku);
+  const pRows = DATA.PRODUCTS.filter((p) => byP[p.sku]).map((p) => {
+    const s = byP[p.sku], m = finalize(s);
+    return { sku: p.sku, name: p.name, rev: s.rev, gm: m.gm, cm: m.cm, contrib: s.contrib, perUnit: s.units ? s.contrib / s.units : NaN, ppo: m.ppo };
+  });
+  table("tblMargin", [
+    { key: "sku", label: "SKU", num: false },
+    { key: "name", label: "Product", num: false },
+    { key: "rev", label: "Net revenue", fmt: fmt.money },
+    { key: "gm", label: "Gross margin", fmt: fmt.pct },
+    { key: "cm", label: "Contribution margin", cell: (r) => `<span class="${r.cm < 0 ? "bad" : ""}">${fmt.pct(r.cm)}</span>` },
+    { key: "contrib", label: "Contribution", fmt: fmt.money },
+    { key: "perUnit", label: "Contribution per unit", fmt: fmt.money2 },
+    { key: "ppo", label: "Profit per order", fmt: fmt.money2 }
+  ], pRows, { sort: "contrib" });
+
+  bindSimulator();
+  simRefresh();
+}
+
+/* Price and cost what-if on the current selection */
+function simRefresh() {
+  const S = CTX.S;
+  if (!S || !$("simPrice")) return;
+  const p = (+$("simPrice").value || 0) / 100, c = (+$("simCost").value || 0) / 100;
+  $("simPriceVal").textContent = (p >= 0 ? "+" : "") + (p * 100).toFixed(0) + "%";
+  $("simCostVal").textContent = (c >= 0 ? "+" : "") + (c * 100).toFixed(0) + "%";
+  const rev = S.rev * (1 + p), cogs = S.cogs * (1 + c), fees = S.fees * (1 + p);
+  const contrib = rev - cogs - S.ship - fees - S.pack - S.ad;
+  const base = S.contrib;
+  const delta = contrib - base;
+  const cm = rev ? contrib / rev : NaN;
+  const cls = delta >= 0 ? "good" : "bad";
+  $("simOut").innerHTML =
+    `<div class="kpis">` +
+    `<div class="kpi"><div class="kpi-label">Scenario contribution</div><div class="kpi-value">${fmt.money(contrib)}</div><div class="kpi-delta"><span class="${cls}">${delta >= 0 ? "▲" : "▼"} ${fmt.money(Math.abs(delta))}</span> vs current</div></div>` +
+    `<div class="kpi"><div class="kpi-label">Scenario contribution margin</div><div class="kpi-value">${fmt.pct(cm)}</div><div class="kpi-delta"><span class="muted">Current ${fmt.pct(CTX.M.cm)}</span></div></div>` +
+    `<div class="kpi"><div class="kpi-label">Scenario profit per order</div><div class="kpi-value">${fmt.money2(contrib / (CTX.M.orders || NaN))}</div><div class="kpi-delta"><span class="muted">Current ${fmt.money2(CTX.M.ppo)}</span></div></div>` +
+    `</div>`;
+}
+
+let simBound = false;
+function bindSimulator() {
+  if (simBound) return;
+  simBound = true;
+  ["simPrice", "simCost"].forEach((id) => $(id).addEventListener("input", simRefresh));
+  $("simReset").addEventListener("click", () => { $("simPrice").value = 0; $("simCost").value = 0; simRefresh(); });
+}
+
+</script>
+<script>
+/* P&L and cash view: actual vs budget vs last year, by month, with variance commentary */
+function plInputs() {
+  return {
+    overhead: Math.max(0, +$("plOverhead").value || 0),
+    growth: (+$("plGrowth").value || 0) / 100,
+    budgetCM: (+$("plBudgetCM").value || 0) / 100
+  };
+}
+const shiftYear = (k, n = -1) => String(parseInt(k.slice(0, 4), 10) + n) + k.slice(4);
+
+function renderPL() {
+  const { overhead, growth, budgetCM } = plInputs();
+  const cur = bucketSeries(CTX.cur, "month");
+  const lyRange = CTX.cur[0] - 365 >= 0 ? [CTX.cur[0] - 365, CTX.cur[1] - 365] : null;
+  const lyMap = {};
+  if (lyRange) bucketSeries(lyRange, "month").forEach((b) => { lyMap[b.key] = b.s; });
+
+  /* inventory purchases: receipts valued at standard cost, company-wide */
+  const cogsBy = Object.fromEntries(DATA.PRODUCTS.map((p) => [p.sku, p.cogs]));
+  const purch = {};
+  DATA.MOVES.forEach((m) => {
+    if (m.type !== "Receipt" || m.i < CTX.cur[0] || m.i > CTX.cur[1]) return;
+    const k = m.k.slice(0, 7);
+    purch[k] = (purch[k] || 0) + m.qty * cogsBy[m.sku];
+  });
+
+  const months = cur.map((b) => {
+    const s = b.s, m = finalize(s);
+    const lySum = lyMap[shiftYear(b.key)] || null;
+    const lyRev = lySum ? lySum.rev : NaN;
+    const budget = lySum ? lyRev * (1 + growth) : NaN;
+    const gp = s.rev - s.cogs;
+    const opProfit = s.contrib - overhead;
+    const pu = purch[b.key] || 0;
+    const cash = s.rev - pu - s.ship - s.fees - s.pack - s.ad - overhead;
+    return {
+      key: b.key, rev: s.rev, ly: lyRev, yoy: lySum ? s.rev / lyRev - 1 : NaN, budget,
+      var: isFinite(budget) ? s.rev - budget : NaN, varPct: isFinite(budget) ? (s.rev - budget) / budget : NaN,
+      gp, gm: s.rev ? gp / s.rev : NaN, contrib: s.contrib, cm: m.cm, overhead, opProfit, purch: pu, cash
+    };
+  });
+
+  /* totals */
+  const T = months.reduce((t, r) => {
+    t.rev += r.rev; t.contrib += r.contrib; t.op += r.opProfit; t.cash += r.cash;
+    if (isFinite(r.budget)) { t.bud += r.budget; t.budRev += r.rev; t.budCM += r.budget * budgetCM; t.budCMactual += r.contrib; }
+    if (isFinite(r.ly)) { t.ly += r.ly; t.lyRev += r.rev; }
+    return t;
+  }, { rev: 0, contrib: 0, op: 0, cash: 0, bud: 0, budRev: 0, budCM: 0, budCMactual: 0, ly: 0, lyRev: 0 });
+  const hasBudget = T.bud > 0;
+  const tile = (label, value, sub, good) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value ${good == null ? "" : good ? "good" : "bad"}">${value}</div><div class="kpi-delta">${sub}</div></div>`;
+  const varHTML = (v) => (isFinite(v) ? `<span class="${v >= 0 ? "good" : "bad"}">${v >= 0 ? "▲" : "▼"} ${fmt.money(Math.abs(v))}</span> vs budget` : '<span class="muted">No budget (no prior-year data)</span>');
+  $("kpis-pl").innerHTML = [
+    tile("Net revenue", fmt.money(T.rev), hasBudget ? varHTML(T.budRev - T.bud) : '<span class="muted">No budget</span>', hasBudget ? T.budRev >= T.bud : null),
+    tile("Year-over-year revenue", T.ly ? fmt.pct(T.lyRev / T.ly - 1) : "–", T.ly ? `<span class="muted">Prior year ${fmt.money(T.ly)}</span>` : '<span class="muted">No prior-year data</span>', T.ly ? T.lyRev >= T.ly : null),
+    tile("Contribution margin", fmt.pct(T.rev ? T.contrib / T.rev : NaN), `<span class="muted">Budget ${fmt.pct(budgetCM)}</span>`, T.rev ? T.contrib / T.rev >= budgetCM : null),
+    tile("Operating profit", fmt.money(T.op), `<span class="muted">After ${fmt.money(overhead)} overhead per month</span>`, T.op >= 0),
+    tile("Operating cash flow", fmt.money(T.cash), `<span class="muted">After inventory purchases</span>`, T.cash >= 0)
+  ].join("");
+
+  const labels = months.map((r) => bucketLabel(r.key, "month"));
+  const c = PALETTE();
+  chart("chPL", "bar", {
+    labels,
+    datasets: [
+      { label: "Actual revenue", data: months.map((r) => Math.round(r.rev)), backgroundColor: c[0], borderRadius: 4, order: 2 },
+      { label: "Budget", data: months.map((r) => (isFinite(r.budget) ? Math.round(r.budget) : null)), backgroundColor: c[2] + "99", borderRadius: 4, order: 2 },
+      { label: "Operating profit", type: "line", data: months.map((r) => Math.round(r.opProfit)), borderColor: c[1], backgroundColor: c[1], tension: 0.3, pointRadius: 3, order: 1 }
+    ]
+  }, {
+    yFmt: (v) => fmt.short(v), legend: "top",
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setDateBucket(months[i].key, "month"); }
+  });
+
+  /* monthly table with totals row */
+  const rows = months.slice();
+  table("tblPL", [
+    { key: "key", label: "Month", num: false, cell: (r) => bucketLabel(r.key, "month") },
+    { key: "rev", label: "Net revenue", fmt: fmt.money },
+    { key: "ly", label: "Prior year", fmt: fmt.money },
+    { key: "yoy", label: "YoY", cell: (r) => (isFinite(r.yoy) ? `<span class="${r.yoy >= 0 ? "good" : "bad"}">${(r.yoy * 100).toFixed(1)}%</span>` : '<span class="muted">–</span>') },
+    { key: "budget", label: "Budget", fmt: fmt.money },
+    { key: "var", label: "Variance", cell: (r) => (isFinite(r.var) ? `<span class="${r.var >= 0 ? "good" : "bad"}">${fmt.money(r.var)}</span>` : '<span class="muted">–</span>') },
+    { key: "gp", label: "Gross profit", fmt: fmt.money },
+    { key: "gm", label: "GM %", fmt: fmt.pct },
+    { key: "contrib", label: "Contribution", fmt: fmt.money },
+    { key: "cm", label: "CM %", fmt: fmt.pct },
+    { key: "opProfit", label: "Operating profit", cell: (r) => `<span class="${r.opProfit >= 0 ? "good" : "bad"}">${fmt.money(r.opProfit)}</span>` },
+    { key: "purch", label: "Inventory purchases", fmt: fmt.money },
+    { key: "cash", label: "Operating cash flow", cell: (r) => `<span class="${r.cash >= 0 ? "good" : "bad"}">${fmt.money(r.cash)}</span>` }
+  ], rows, { sort: "key", noSort: true });
+  const tot = $("tblPL");
+  tot.insertAdjacentHTML("beforeend",
+    `<tfoot><tr><th>Total</th><th class="num">${fmt.money(T.rev)}</th><th class="num">${fmt.money(T.ly)}</th>` +
+    `<th class="num">${T.ly ? fmt.pct(T.lyRev / T.ly - 1) : "–"}</th><th class="num">${hasBudget ? fmt.money(T.bud) : "–"}</th>` +
+    `<th class="num">${hasBudget ? fmt.money(T.budRev - T.bud) : "–"}</th><th class="num">${fmt.money(months.reduce((a, r) => a + r.gp, 0))}</th>` +
+    `<th class="num">${fmt.pct(T.rev ? months.reduce((a, r) => a + r.gp, 0) / T.rev : NaN)}</th><th class="num">${fmt.money(T.contrib)}</th>` +
+    `<th class="num">${fmt.pct(T.rev ? T.contrib / T.rev : NaN)}</th><th class="num">${fmt.money(T.op)}</th>` +
+    `<th class="num">${fmt.money(months.reduce((a, r) => a + r.purch, 0))}</th><th class="num">${fmt.money(T.cash)}</th></tr></tfoot>`);
+
+  /* variance commentary, generated from the numbers above */
+  const notes = [];
+  const withBud = months.filter((r) => isFinite(r.var));
+  if (withBud.length) {
+    const worst = withBud.reduce((a, b) => (b.var < a.var ? b : a));
+    const best = withBud.reduce((a, b) => (b.var > a.var ? b : a));
+    notes.push(`Largest shortfall: ${bucketLabel(worst.key, "month")} at ${fmt.money(worst.var)} (${fmt.pct(worst.varPct)}) against budget. Check traffic, stock availability and promotion timing for that month.`);
+    notes.push(`Strongest month: ${bucketLabel(best.key, "month")} at ${fmt.money(best.var)} above budget.`);
+  } else {
+    notes.push("No budget is shown because the selected period has no prior-year data to base it on.");
+  }
+  if (T.ly) notes.push(`Net revenue is ${T.lyRev >= T.ly ? "up" : "down"} ${fmt.pct(Math.abs(T.lyRev / T.ly - 1))} year over year for the selected filters.`);
+  const loss = months.filter((r) => r.opProfit < 0).map((r) => bucketLabel(r.key, "month"));
+  notes.push(loss.length ? `Operating loss in ${loss.join(", ")}. Fixed overhead or ad spend is outpacing contribution in those months.` : "No month shows an operating loss at the current overhead assumption.");
+  const cmGap = T.rev ? T.contrib / T.rev - budgetCM : NaN;
+  const adShare = CTX.S.rev ? CTX.S.ad / CTX.S.rev : NaN;
+  if (isFinite(cmGap)) notes.push(`Contribution margin is ${fmt.pct(T.contrib / T.rev)}, ${cmGap >= 0 ? "above" : "below"} the ${fmt.pct(budgetCM)} budget. Advertising takes ${fmt.pct(adShare)} of revenue, so check channel ad rates on the Profitability tab.`);
+  const negCash = months.filter((r) => r.cash < 0).length;
+  notes.push(negCash ? `${negCash} month(s) have negative operating cash flow after inventory purchases and overhead. Review purchase timing against sales in those months.` : "Operating cash flow is positive in every month of the selected period.");
+  $("plNotes").innerHTML = notes.map((n) => `<li>${n}</li>`).join("");
+}
+
+</script>
+<script>
+/* Operations view: fulfilment, shipping, returns and a daily operations log */
+Object.assign(METRICS, {
+  lateRate: { label: "Late shipments (over 3 days)", f: (m) => m.lateRate, fmt: fmt.pct, rate: true, good: "down" },
+  shipPO: { label: "Shipping cost per order", f: (m) => (m.orders ? m.ship / m.orders : NaN), fmt: fmt.money2, good: "down" },
+  fulPO: { label: "Fulfilment cost per order", f: (m) => (m.orders ? (m.ship + m.pack) / m.orders : NaN), fmt: fmt.money2, good: "down" },
+  cShare: { label: "Coupon share of revenue", f: (m) => m.cShare, fmt: fmt.pct, rate: true }
+});
+
+function renderOps() {
+  const M = CTX.M, P = CTX.P, S = CTX.S;
+  const keys = ["fd", "lateRate", "returns", "shipPO", "fulPO", "cShare"];
+  $("kpis-ops").innerHTML = keys.map((k) => kpiTile(k, M, P)).join("");
+
+  const rows = rowsIn(CTX.cur);
+
+  /* returns by reason */
+  const returned = rows.filter((o) => o.returned);
+  const byReason = groupSums(returned, (o) => o.reason);
+  const totalRet = returned.length || NaN;
+  const reasons = DATA.REASONS.map((r) => {
+    const s = byReason[r.id] || ZERO();
+    return { reason: r.id, count: s.orders, share: s.orders / totalRet || 0, value: s.gross, restock: r.id !== "Damaged in transit" };
+  });
+  const c = PALETTE();
+  chart("chReturns", "bar", {
+    labels: reasons.map((r) => r.reason),
+    datasets: [{ label: "Returned orders", data: reasons.map((r) => r.count), backgroundColor: reasons.map((r) => (r.restock ? c[0] : c[4])), borderRadius: 4 }]
+  }, { options: { indexAxis: "y" }, legend: "top" });
+  table("tblReturns", [
+    { key: "reason", label: "Reason", num: false },
+    { key: "count", label: "Returns", fmt: fmt.num },
+    { key: "share", label: "Share", cell: (r) => `${fmt.pct(r.share)} ${bar(r.share)}` },
+    { key: "value", label: "Gross value", fmt: fmt.money },
+    { key: "restock", label: "Restockable", cell: (r) => (r.restock ? '<span class="ok">Yes</span>' : '<span class="bad">No, write off</span>'), num: false }
+  ], reasons, { sort: "count" });
+
+  /* fulfilment by channel */
+  const byCh = groupSums(rows, (o) => o.ch);
+  const chRows = DATA.CHANNELS.filter((ch) => byCh[ch.id]).map((ch) => {
+    const s = byCh[ch.id], m = finalize(s);
+    return { ch: ch.id, orders: s.orders, fd: m.fd, late: m.lateRate, shipPO: s.orders ? s.ship / s.orders : NaN, cost: s.orders ? (s.ship + s.pack) / s.orders : NaN };
+  });
+  chart("chFulfil", "bar", {
+    labels: chRows.map((r) => r.ch),
+    datasets: [{ label: "Avg fulfilment days", data: chRows.map((r) => +(r.fd || 0).toFixed(2)), backgroundColor: chRows.map((r) => (r.late > 0.3 ? c[2] : c[1])), borderRadius: 4 }]
+  }, {
+    options: {}, legend: "top",
+    onClick: (ev, els, ch) => { const i = pickIndex(ch, ev, els); if (i >= 0) setFilter("ch", chRows[i].ch); }
+  });
+  table("tblChannelOps", [
+    { key: "ch", label: "Channel", num: false },
+    { key: "orders", label: "Orders", fmt: fmt.num },
+    { key: "fd", label: "Avg days", fmt: fmt.days },
+    { key: "late", label: "Late share", cell: (r) => `<span class="${r.late > 0.3 ? "warn" : ""}">${fmt.pct(r.late)}</span>` },
+    { key: "shipPO", label: "Shipping / order", fmt: fmt.money2 },
+    { key: "cost", label: "Fulfilment / order", fmt: fmt.money2 }
+  ], chRows, { sort: "orders" });
+
+  /* daily operations log: most recent 14 days in the selected period */
+  const days = dailySums(CTX.cur);
+  const log = days.map((s, j) => ({ k: DATA.KEYS[CTX.cur[0] + j], s, m: finalize(s) })).slice(-14).reverse();
+  table("tblDaily", [
+    { key: "k", label: "Date", num: false, cell: (r) => fdate(r.k) },
+    { key: "orders", label: "Orders", fmt: fmt.num, sortBy: (r) => r.s.orders },
+    { key: "rev", label: "Net revenue", fmt: fmt.money, sortBy: (r) => r.s.rev },
+    { key: "aov", label: "AOV", fmt: fmt.money2, sortBy: (r) => r.m.aov },
+    { key: "returns", label: "Returns", fmt: fmt.num, sortBy: (r) => r.s.returns },
+    { key: "fd", label: "Avg fulfil days", fmt: fmt.days, sortBy: (r) => r.m.fd },
+    { key: "shipping", label: "Shipping cost", fmt: fmt.money, sortBy: (r) => r.s.ship }
+  ], log.map((r) => ({ k: r.k, orders: r.s.orders, rev: r.s.rev, aov: r.m.aov, returns: r.s.returns, fd: r.m.fd, shipping: r.s.ship, s: r.s, m: r.m })), { sort: "k" });
+  void S;
+}
+
+</script>
+<script>
+/* Inventory view: stock health, filterable inventory list, stock movements and purchase suggestions */
+const INV = { q: "", status: "All", cat: "All", sup: "All", wh: "All", sel: null, mSku: "All", mType: "All", mQ: "", mPage: 0 };
+const MOVE_PAGE = 50;
+const STATUS_CLASS = { "Stockout": "crit", "Below reorder": "warn", "Overstock": "warn", "Slow mover": "warn", "No sales": "muted", "Healthy": "ok" };
+const STATUS_ORDER = ["Stockout", "Below reorder", "Overstock", "Slow mover", "No sales", "Healthy"];
+let BAL = null;
+let MOVES_VIEW = [];
+
+/* end-of-day balance for every SKU and day, built from the movement ledger */
+function balances() {
+  if (BAL) return BAL;
+  const per = {};
+  DATA.PRODUCTS.forEach((p) => { per[p.sku] = new Array(DATA.DAYS).fill(0); });
+  DATA.MOVES.forEach((m) => { per[m.sku][m.i] += m.qty; });
+  DATA.PRODUCTS.forEach((p) => {
+    let b = 300;
+    for (let i = 0; i < DATA.DAYS; i++) { b += per[p.sku][i]; per[p.sku][i] = b; }
+  });
+  BAL = per;
+  return BAL;
+}
+
+/* one row per SKU for the selected period */
+function invData() {
+  const [a, b] = CTX.cur, L = b - a + 1, bal = balances();
+  const sold = {}, lastRcpt = {};
+  DATA.ORDERS.forEach((o) => { if (o.i >= a && o.i <= b) sold[o.sku] = (sold[o.sku] || 0) + o.qty; });
+  DATA.MOVES.forEach((m) => { if (m.type === "Receipt" && m.i <= b) lastRcpt[m.sku] = m.k; });
+  const rows = DATA.PRODUCTS.map((p) => {
+    const v = (sold[p.sku] || 0) / L;
+    const onHand = bal[p.sku][b];
+    let avg = 0;
+    for (let i = a; i <= b; i++) avg += bal[p.sku][i];
+    avg /= L;
+    const reorder = Math.ceil(v * (p.lead + 7));
+    const doh = v > 0 ? onHand / v : Infinity;
+    const turns = avg > 0 ? (v * 365) / avg : NaN;
+    const eta = DATA.dateOf(b); eta.setDate(eta.getDate() + p.lead);
+    const sugg = onHand < reorder ? Math.max(0, Math.ceil(v * (p.lead + 30) - onHand)) : 0;
+    return {
+      sku: p.sku, name: p.name, cat: p.cat, supplier: p.supplier, wh: p.wh, cogs: p.cogs, lead: p.lead,
+      v, onHand, avg, start: bal[p.sku][a], reorder, safety: Math.ceil(v * 7), doh, turns,
+      value: onHand * p.cogs, sugg, cost: sugg * p.cogs, eta, lastRcpt: lastRcpt[p.sku] || "–"
+    };
+  });
+  const vs = rows.map((r) => r.v).sort((x, y) => x - y);
+  const med = vs[Math.floor(vs.length / 2)] || 0;
+  rows.forEach((r) => {
+    const alerts = [];
+    if (r.onHand <= 0) alerts.push("Stockout");
+    else if (r.onHand < r.reorder) alerts.push("Below reorder");
+    if (r.onHand > 0 && r.v === 0) alerts.push("No sales");
+    else if (r.doh > 120) alerts.push("Overstock");
+    if (r.v > 0 && r.v < 0.65 * med) alerts.push("Slow mover");
+    r.status = alerts[0] || "Healthy";
+    r.alerts = alerts;
+    r.dohCell = isFinite(r.doh) ? r.doh : NaN;
+  });
+  return rows;
+}
+const tagFor = (s) => `<span class="tag ${STATUS_CLASS[s] || ""}">${s}</span>`;
+
+function renderInvKpis(all) {
+  const sum = (f) => all.reduce((s, r) => s + f(r), 0);
+  const value = sum((r) => r.value), valueStart = sum((r) => r.start * r.cogs);
+  const units = sum((r) => r.onHand), unitsStart = sum((r) => r.start);
+  const count = (s) => all.filter((r) => r.status === s).length;
+  const velocity = sum((r) => r.v), avgStock = sum((r) => r.avg);
+  const delta = (cur, prev) => (prev ? `<span class="${cur >= prev ? "good" : "bad"}">${cur >= prev ? "▲" : "▼"} ${Math.abs(((cur - prev) / prev) * 100).toFixed(1)}%</span> vs period start` : '<span class="muted">–</span>');
+  const tile = (label, value, sub, cls) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value ${cls || ""}">${value}</div><div class="kpi-delta">${sub}</div></div>`;
+  $("kpis-inv").innerHTML = [
+    tile("Stock value (at cost)", fmt.money(value), delta(value, valueStart)),
+    tile("Units on hand", fmt.num(units), delta(units, unitsStart)),
+    tile("Stockouts", count("Stockout"), '<span class="muted">SKUs at zero</span>', count("Stockout") ? "bad" : "good"),
+    tile("Below reorder point", count("Below reorder"), '<span class="muted">SKUs to reorder</span>', count("Below reorder") ? "warn" : "good"),
+    tile("Overstock", count("Overstock"), '<span class="muted">Over 120 days on hand</span>', count("Overstock") ? "warn" : "good"),
+    tile("Inventory turns", fmt.x(avgStock ? (velocity * 365) / avgStock : NaN), '<span class="muted">Annualised, all SKUs</span>'),
+    tile("Days on hand", fmt.days(velocity ? units / velocity : NaN), '<span class="muted">Stock over daily sales</span>')
+  ].join("");
+}
+
+function renderChips(all) {
+  const counts = { All: all.length };
+  STATUS_ORDER.forEach((s) => { counts[s] = all.filter((r) => r.status === s).length; });
+  $("invChips").innerHTML = ["All", ...STATUS_ORDER].map((s) =>
+    `<button class="chip ${INV.status === s ? "on" : ""}" data-status="${s}">${s} <b>${counts[s]}</b></button>`).join("");
+  $("invChips").querySelectorAll("button").forEach((btn) => {
+    btn.onclick = () => { INV.status = btn.dataset.status; $("invStatus").value = INV.status; renderInv(); };
+  });
+}
+
+function renderInv() {
+  const all = invData();
+  const q = INV.q.trim().toLowerCase();
+  const list = all.filter((r) =>
+    (!q || (r.sku + " " + r.name).toLowerCase().includes(q)) &&
+    (INV.status === "All" || r.status === INV.status) &&
+    (INV.cat === "All" || r.cat === INV.cat) &&
+    (INV.sup === "All" || r.supplier === INV.sup) &&
+    (INV.wh === "All" || r.wh === INV.wh));
+  renderInvKpis(all);
+  renderChips(all);
+  $("invCount").textContent = `${list.length} of ${all.length} SKUs`;
+  table("tblInv", [
+    { key: "sku", label: "SKU", num: false },
+    { key: "name", label: "Product", num: false },
+    { key: "cat", label: "Category", num: false },
+    { key: "supplier", label: "Supplier", num: false },
+    { key: "wh", label: "Warehouse", num: false },
+    { key: "onHand", label: "On hand", fmt: fmt.num },
+    { key: "reorder", label: "Reorder point", fmt: fmt.num },
+    { key: "v", label: "Sales / day", fmt: (v) => v.toFixed(1) },
+    { key: "dohCell", label: "Days on hand", fmt: (v) => (isFinite(v) ? v.toFixed(0) : "–") },
+    { key: "turns", label: "Turns", fmt: fmt.x },
+    { key: "value", label: "Stock value", fmt: fmt.money },
+    { key: "status", label: "Status", num: false, cell: (r) => r.alerts.map(tagFor).join("") || tagFor("Healthy") },
+    { key: "sugg", label: "Suggested PO qty", fmt: fmt.num }
+  ], list, {
+    sort: "value",
+    rowId: (r) => r.sku,
+    rowClass: (r) => "clickable" + (r.sku === INV.sel ? " sel" : ""),
+    onRowClick: (sku) => { INV.sel = INV.sel === sku ? null : sku; renderInv(); }
+  });
+  renderDetail(all);
+  renderMoves();
+  renderPO(list);
+}
+
+function renderDetail(all) {
+  const r = all.find((x) => x.sku === INV.sel);
+  $("detail").hidden = !r;
+  if (!r) return;
+  const [a, b] = CTX.cur;
+  const bal = balances()[r.sku];
+  const labels = [], data = [];
+  for (let i = a; i <= b; i++) { labels.push(bucketLabel(DATA.KEYS[i], "day")); data.push(bal[i]); }
+  const c = PALETTE();
+  $("detailTitle").textContent = `${r.sku} · ${r.name}`;
+  $("detailMeta").textContent = `${r.supplier} · ${r.wh} · lead time ${r.lead} days · last receipt ${r.lastRcpt === "–" ? "–" : fdate(r.lastRcpt)}`;
+  $("detailKpis").innerHTML = [
+    ["On hand", fmt.num(r.onHand)], ["Reorder point", fmt.num(r.reorder)], ["Safety stock", fmt.num(r.safety)],
+    ["Sales / day", r.v.toFixed(1)], ["Days on hand", isFinite(r.doh) ? r.doh.toFixed(0) : "–"], ["Turns", fmt.x(r.turns)]
+  ].map((t) => `<div class="kpi"><div class="kpi-label">${t[0]}</div><div class="kpi-value" style="font-size:18px">${t[1]}</div></div>`).join("");
+  chart("chBalance", "line", {
+    labels,
+    datasets: [
+      { label: "Balance on hand", data, borderColor: c[0], backgroundColor: c[0] + "1f", fill: true, pointRadius: 0, tension: 0.2, borderWidth: 2 },
+      { label: "Reorder point", data: labels.map(() => r.reorder), borderColor: c[4], borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 }
+    ]
+  }, { yFmt: (v) => v.toFixed(0) });
+}
+
+function renderMoves() {
+  const [a, b] = CTX.cur;
+  const q = INV.mQ.trim().toLowerCase();
+  const list = DATA.MOVES.filter((m) => m.i >= a && m.i <= b &&
+    (INV.mSku === "All" || m.sku === INV.mSku) &&
+    (INV.mType === "All" || m.type === INV.mType) &&
+    (!q || m.ref.toLowerCase().includes(q)));
+  const types = ["Receipt", "Return", "Adjustment", "Sale"];
+  const units = types.map((t) => list.filter((m) => m.type === t).reduce((s, m) => s + m.qty, 0));
+  const c = PALETTE();
+  chart("chMoves", "bar", {
+    labels: ["Receipts in", "Returns in", "Adjustments", "Shipped out"],
+    datasets: [{ label: "Units", data: units, backgroundColor: [c[1], c[0], c[2], c[4]], borderRadius: 4 }]
+  }, {
+    legend: "top",
+    onClick: (ev, els, ch) => {
+      const i = pickIndex(ch, ev, els);
+      if (i < 0) return;
+      INV.mType = INV.mType === types[i] ? "All" : types[i];
+      $("mType").value = INV.mType;
+      INV.mPage = 0;
+      renderInv();
+    }
+  });
+  const pages = Math.max(1, Math.ceil(list.length / MOVE_PAGE));
+  INV.mPage = Math.min(INV.mPage, pages - 1);
+  const signed = (v) => `<span class="${v >= 0 ? "good" : "bad"}">${v > 0 ? "+" : ""}${fmt.num(v)}</span>`;
+  MOVES_VIEW = table("tblMoves", [
+    { key: "k", label: "Date", num: false, cell: (r) => fdate(r.k) },
+    { key: "sku", label: "SKU", num: false },
+    { key: "type", label: "Type", num: false, cell: (r) => r.type },
+    { key: "qty", label: "Quantity", cell: (r) => signed(r.qty) },
+    { key: "ref", label: "Reference", num: false },
+    { key: "bal", label: "Balance after", fmt: fmt.num }
+  ], list, { sort: "k", page: INV.mPage, size: MOVE_PAGE });
+  $("mInfo").textContent = list.length
+    ? `${INV.mPage * MOVE_PAGE + 1}–${Math.min(list.length, (INV.mPage + 1) * MOVE_PAGE)} of ${list.length.toLocaleString("en-US")} movements`
+    : "No movements match";
+  $("mPrev").disabled = INV.mPage === 0;
+  $("mNext").disabled = INV.mPage >= pages - 1;
+}
+
+function renderPO(list) {
+  const po = list.filter((r) => r.sugg > 0);
+  table("tblPO", [
+    { key: "sku", label: "SKU", num: false },
+    { key: "supplier", label: "Supplier", num: false },
+    { key: "onHand", label: "On hand", fmt: fmt.num },
+    { key: "reorder", label: "Reorder point", fmt: fmt.num },
+    { key: "sugg", label: "Suggested qty", fmt: fmt.num },
+    { key: "cost", label: "Est. cost", fmt: fmt.money },
+    { key: "lead", label: "Lead time", fmt: (v) => v + " d" },
+    { key: "etaTxt", label: "Expected arrival", num: false, cell: (r) => r.eta.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) }
+  ], po.map((r) => ({ ...r, etaTxt: r.eta.toISOString() })), { sort: "cost" });
+  const total = po.reduce((s, r) => s + r.cost, 0), units = po.reduce((s, r) => s + r.sugg, 0);
+  $("tblPO").insertAdjacentHTML("beforeend",
+    `<tfoot><tr><th>Total</th><th></th><th></th><th></th><th class="num">${fmt.num(units)}</th><th class="num">${fmt.money(total)}</th><th></th><th></th></tr></tfoot>`);
+  $("poCount").textContent = `${po.length} SKU(s) below reorder point`;
+}
+
+function initInventory() {
+  const opt = (sel, list, all) => { $(sel).innerHTML = [`<option value="All">${all}</option>`, ...list.map((x) => `<option>${x}</option>`)].join(""); };
+  opt("invCat", CATS, "All categories");
+  opt("invSup", [...new Set(DATA.PRODUCTS.map((p) => p.supplier))], "All suppliers");
+  opt("invWh", DATA.WAREHOUSES, "All warehouses");
+  opt("mSku", DATA.PRODUCTS.map((p) => p.sku), "All SKUs");
+  $("invStatus").innerHTML = ["All", ...STATUS_ORDER].map((s) => `<option>${s}</option>`).join("");
+  $("mType").innerHTML = ["All", "Sale", "Receipt", "Return", "Adjustment"].map((s) => `<option>${s}</option>`).join("");
+  $("invSearch").oninput = (e) => { INV.q = e.target.value; renderInv(); };
+  $("invStatus").onchange = (e) => { INV.status = e.target.value; renderInv(); };
+  $("invCat").onchange = (e) => { INV.cat = e.target.value; renderInv(); };
+  $("invSup").onchange = (e) => { INV.sup = e.target.value; renderInv(); };
+  $("invWh").onchange = (e) => { INV.wh = e.target.value; renderInv(); };
+  $("clearSel").onclick = () => { INV.sel = null; renderInv(); };
+  $("mSku").onchange = (e) => { INV.mSku = e.target.value; INV.mPage = 0; renderInv(); };
+  $("mType").onchange = (e) => { INV.mType = e.target.value; INV.mPage = 0; renderInv(); };
+  $("mSearch").oninput = (e) => { INV.mQ = e.target.value; INV.mPage = 0; renderInv(); };
+  $("mPrev").onclick = () => { INV.mPage--; renderInv(); };
+  $("mNext").onclick = () => { INV.mPage++; renderInv(); };
+}
+
+</script>
+<script>
+/* Wiring: settings, filters, data loading, toolbar actions, tabs and start-up */
+const CTX = {};
+let VIEW = "sales";
+const RENDER = { sales: () => renderSales(), profit: () => renderProfit(), pl: () => renderPL(), ops: () => renderOps(), inv: () => renderInv() };
+const THEME_NEXT = { auto: "light", light: "dark", dark: "auto" };
+const THEME_LABEL = { auto: "Auto", light: "Light", dark: "Dark" };
+
+/* Countries set the default currency and number format. The rate converts the data's currency to the display currency. */
+const COUNTRIES = [
+  { name: "United States", currency: "USD", locale: "en-US" },
+  { name: "United Kingdom", currency: "GBP", locale: "en-GB" },
+  { name: "Germany", currency: "EUR", locale: "de-DE" },
+  { name: "France", currency: "EUR", locale: "fr-FR" },
+  { name: "Canada", currency: "CAD", locale: "en-CA" },
+  { name: "Australia", currency: "AUD", locale: "en-AU" },
+  { name: "India", currency: "INR", locale: "en-IN" },
+  { name: "Pakistan", currency: "PKR", locale: "en-PK" },
+  { name: "United Arab Emirates", currency: "AED", locale: "en-AE" },
+  { name: "Saudi Arabia", currency: "SAR", locale: "en-SA" },
+  { name: "Singapore", currency: "SGD", locale: "en-SG" },
+  { name: "Japan", currency: "JPY", locale: "ja-JP" }
+];
+const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "INR", "PKR", "AED", "SAR", "SGD", "JPY"];
+
+function readSettings() {
+  try { return JSON.parse(localStorage.getItem("fpa-settings") || "{}"); } catch (e) { return {}; }
+}
+function saveSettings() {
+  try { localStorage.setItem("fpa-settings", JSON.stringify({ country: CFG.country, currency: CFG.currency, rate: CFG.rate, theme: ST.theme })); } catch (e) { /* storage unavailable */ }
+}
+function applySettings() {
+  const c = COUNTRIES.find((x) => x.name === CFG.country) || COUNTRIES[0];
+  CFG.locale = c.locale;
+  CFG.currency = CURRENCIES.includes(CFG.currency) ? CFG.currency : c.currency;
+  $("country").value = CFG.country;
+  $("currency").value = CFG.currency;
+  $("rate").value = CFG.rate;
+  $("rateLabel").textContent = CFG.currency === CFG.source ? "Same as data currency" : `1 ${CFG.source} = ${CFG.rate} ${CFG.currency}`;
+  saveSettings();
+}
+
+function readState() {
+  ST.preset = $("preset").value;
+  ST.from = $("from").value;
+  ST.to = $("to").value;
+  ST.cmp = $("cmp").value;
+  ST.ch = $("ch").value;
+  ST.rg = $("rg").value;
+  ST.cat = $("cat").value;
+  ST.grain = $("trendGrain").value;
+  ST.metric = $("trendMetric").value;
+  $("customWrap").hidden = ST.preset !== "custom";
+}
+function writeState() {
+  $("preset").value = ST.preset;
+  $("from").value = ST.from;
+  $("to").value = ST.to;
+  $("cmp").value = ST.cmp;
+  $("ch").value = ST.ch;
+  $("rg").value = ST.rg;
+  $("cat").value = ST.cat;
+  $("trendGrain").value = ST.grain;
+  $("trendMetric").value = ST.metric;
+}
+
+function refreshContext() {
+  CTX.cur = currentRange();
+  // keep the From/To boxes showing the period actually in use unless a custom range is set
+  if (ST.preset !== "custom" && DATA) { $("from").value = DATA.KEYS[CTX.cur[0]]; $("to").value = DATA.KEYS[CTX.cur[1]]; }
+  CTX.cmp = comparisonRange(CTX.cur);
+  CTX.S = sumRange(CTX.cur);
+  CTX.M = finalize(CTX.S);
+  CTX.P = CTX.cmp ? finalize(sumRange(CTX.cmp)) : null;
+}
+
+function renderHeader() {
+  const [a, b] = CTX.cur;
+  const cmpTxt = CTX.cmp
+    ? `${fdate(DATA.KEYS[CTX.cmp[0]])} – ${fdate(DATA.KEYS[CTX.cmp[1]])}`
+    : "not enough history for this comparison";
+  $("subtitle").textContent =
+    `${fdate(DATA.KEYS[a])} – ${fdate(DATA.KEYS[b])} · ${b - a + 1} days · compared with ${cmpLabel()} (${cmpTxt})`;
+  const scope = [ST.ch === "All" ? "all channels" : ST.ch, ST.rg === "All" ? "all regions" : ST.rg, ST.cat === "All" ? "all categories" : ST.cat];
+  $("scope").textContent = "Showing " + scope.join(" · ");
+  renderActiveFilters();
+  if ($("srcLabel")) $("srcLabel").textContent = `Source: ${DATA.source} · ${DATA.ORDERS.length.toLocaleString(CFG.locale)} orders` +
+    (DATA.estimated ? " · traffic estimated" : "");
+}
+
+/* Chips show what the charts have selected; each chip clears its own filter */
+function renderActiveFilters() {
+  const chips = [];
+  if (ST.ch !== "All") chips.push(["ch", `Channel: ${ST.ch}`]);
+  if (ST.rg !== "All") chips.push(["rg", `Region: ${ST.rg}`]);
+  if (ST.cat !== "All") chips.push(["cat", `Category: ${ST.cat}`]);
+  if (ST.preset === "custom") chips.push(["dates", `Dates: ${fdate(ST.from)} – ${fdate(ST.to)}`]);
+  $("activeFilters").innerHTML = chips.length
+    ? chips.map(([d, t]) => `<button class="chip on" data-clear="${d}" type="button" title="Clear this selection">${t} ✕</button>`).join("") +
+      `<button class="chip" data-clear="all" type="button">Clear all selections</button>`
+    : '<span class="note" style="margin:0">None. Click a chart segment, bar or point to filter the page.</span>';
+}
+function clearSelection(which) {
+  if (which === "all" || which === "ch") $("ch").value = "All";
+  if (which === "all" || which === "rg") $("rg").value = "All";
+  if (which === "all" || which === "cat") $("cat").value = "All";
+  if (which === "all" || which === "dates") $("preset").value = "last365";
+  renderAll();
+}
+
+function renderAll() {
+  readState();
+  refreshContext();
+  renderHeader();
+  RENDER[VIEW]();
+}
+
+function applyTheme() {
+  const t = ST.theme;
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = "◐ " + THEME_LABEL[t];
+  $("themeBtn").title = "Theme: " + THEME_LABEL[t];
+}
+
+function fillSelect(id, items, allLabel) {
+  $(id).innerHTML = [`<option value="All">${allLabel}</option>`, ...items.map((x) => `<option>${x}</option>`)].join("");
+}
+
+/* Load a dataset (sample or uploaded) and reset everything that depends on it */
+function loadDataset(input) {
+  DATA = buildDataset(input);
+  setupForData();
+}
+function setupForData() {
+  CATS = [...new Set(DATA.PRODUCTS.map((p) => p.cat))];
+  BAL = null;
+  INV.sel = null; INV.status = "All"; INV.cat = "All"; INV.sup = "All"; INV.wh = "All"; INV.q = ""; INV.mSku = "All"; INV.mType = "All"; INV.mQ = ""; INV.mPage = 0;
+  fillSelect("ch", DATA.CHANNELS.map((c) => c.id), "All channels");
+  fillSelect("rg", DATA.REGIONS.map((r) => r.id), "All regions");
+  fillSelect("cat", CATS, "All categories");
+  const first = DATA.KEYS[0], last = DATA.KEYS[DATA.DAYS - 1];
+  ["from", "to"].forEach((id) => { $(id).min = first; $(id).max = last; });
+  ST.from = DATA.KEYS[Math.max(0, DATA.DAYS - 180)];
+  ST.to = last;
+  ST.ch = "All"; ST.rg = "All"; ST.cat = "All";
+  writeState();
+  initInventory();
+  renderAll();
+}
+
+function uploadFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const input = buildInputFromCSV(String(reader.result));
+      loadDataset(input);
+      toast(`Loaded ${input.orders.length.toLocaleString("en-US")} orders from ${file.name}` + (input.skipped ? ` · ${input.skipped} rows skipped` : ""));
+    } catch (err) {
+      toast(err.message || "The file could not be read.");
+    }
+  };
+  reader.onerror = () => toast("The file could not be read.");
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const btn = document.querySelector(`#view-${VIEW} [data-copy]`);
+  if (!btn) { toast("This view has no table to export."); return; }
+  const el = $(btn.dataset.copy);
+  copyCSV(el._rows || [], el._cols || []);
+}
+
+function printView() {
+  try { window.print(); }
+  catch (e) { toast("Printing is not available in this preview. Use your browser's Print command instead."); }
+}
+
+function setView(v) {
+  VIEW = v;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "view-" + v));
+  renderAll();
+}
+
+function init() {
+  const saved = readSettings();
+  CFG.country = saved.country || "United States";
+  CFG.currency = saved.currency || "USD";
+  CFG.rate = Number(saved.rate) > 0 ? Number(saved.rate) : 1;
+  if (saved.theme) ST.theme = saved.theme;
+
+  $("country").innerHTML = COUNTRIES.map((c) => `<option>${c.name}</option>`).join("");
+  $("currency").innerHTML = CURRENCIES.map((c) => `<option>${c}</option>`).join("");
+  $("trendMetric").innerHTML = ["revenue", "orders", "aov", "upo", "contrib", "cm", "conv", "abandon", "discRate", "returns"]
+    .map((k) => `<option value="${k}">${METRICS[k].label}</option>`).join("");
+  applySettings();
+
+  $("country").onchange = (e) => {
+    CFG.country = e.target.value;
+    const c = COUNTRIES.find((x) => x.name === CFG.country);
+    CFG.currency = c.currency;
+    applySettings(); renderAll();
+  };
+  $("currency").onchange = (e) => { CFG.currency = e.target.value; applySettings(); renderAll(); };
+  $("rate").oninput = (e) => { const v = Number(e.target.value); CFG.rate = v > 0 ? v : 1; applySettings(); renderAll(); };
+
+  setupForData();
+
+  ["preset", "from", "to", "cmp", "ch", "rg", "cat", "trendGrain", "trendMetric"].forEach((id) => { $(id).onchange = renderAll; });
+  ["plOverhead", "plGrowth", "plBudgetCM"].forEach((id) => { $(id).oninput = renderAll; });
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.onclick = () => { const el = $(btn.dataset.copy); copyCSV(el._rows || [], el._cols || []); };
+  });
+  document.querySelectorAll(".tab").forEach((btn) => { btn.onclick = () => setView(btn.dataset.view); });
+
+  $("activeFilters").onclick = (e) => {
+    const btn = e.target.closest("[data-clear]");
+    if (btn) clearSelection(btn.dataset.clear);
+  };
+  $("themeBtn").onclick = () => { ST.theme = THEME_NEXT[ST.theme]; applyTheme(); saveSettings(); renderAll(); };
+  if ($("refreshBtn")) $("refreshBtn").onclick = () => { renderAll(); toast("Dashboard refreshed"); };
+  if ($("sampleBtn")) $("sampleBtn").onclick = () => { loadDataset(makeSample()); toast("Sample data restored"); };
+  if ($("uploadBtn")) $("uploadBtn").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = (e) => { const f = e.target.files[0]; if (f) uploadFile(f); e.target.value = ""; };
+  if ($("templateBtn")) $("templateBtn").onclick = () => { $("tplText").textContent = templateText(); $("tplModal").hidden = false; };
+  $("tplClose").onclick = () => { $("tplModal").hidden = true; };
+  $("tplCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(templateText()); toast("Template copied. Paste it into a spreadsheet and save as CSV."); }
+    catch (e) { toast("Clipboard is not available here. Select the template text and copy it."); }
+  };
+  if ($("exportBtn")) $("exportBtn").onclick = exportCSV;
+  if ($("printBtn")) $("printBtn").onclick = printView;
+  $("resetBtn").onclick = () => {
+    Object.assign(ST, DEFAULTS, { from: DATA.KEYS[Math.max(0, DATA.DAYS - 180)], to: DATA.KEYS[DATA.DAYS - 1] });
+    writeState();
+    $("plOverhead").value = 14000; $("plGrowth").value = 15; $("plBudgetCM").value = 18;
+    $("simPrice").value = 0; $("simCost").value = 0;
+    INV.sel = null; INV.status = "All"; INV.cat = "All"; INV.sup = "All"; INV.wh = "All"; INV.q = "";
+    $("invSearch").value = "";
+    renderAll();
+  };
+
+  applyTheme();
+  renderAll();
+}
+init();
+
+</script>
+</body>
+</html>
