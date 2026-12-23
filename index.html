@@ -994,9 +994,9 @@ document.addEventListener("DOMContentLoaded", () => {
       <table class="px-table px-tpl-table">
         <thead><tr><th class="px-tp">Dashboard</th><th class="px-tp">Template</th><th class="px-tp">Template + setup</th><th class="px-tp">Custom version</th></tr></thead>
         <tbody>
-          <tr><td><a class="px-dash-link" href="pl-dashboard.html" target="_blank" rel="noopener">P&amp;L Dashboard: Financial Performance</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p"><span class="px-now">$16.80</span> <span class="px-was">$24</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p">$49&ndash;79 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p">From $150 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, branding and columns</span></td></tr>
-          <tr><td><a class="px-dash-link" href="revenue-dashboard.html" target="_blank" rel="noopener">Revenue Performance Dashboard</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p"><span class="px-now">$20.30</span> <span class="px-was">$29</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p">$59&ndash;99 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p">From $170 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, years and branding</span></td></tr>
-          <tr><td><a class="px-dash-link" href="ecommerce-dashboard.html" target="_blank" rel="noopener">E-commerce FP&amp;A Dashboard</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p"><span class="px-now">$27.30</span> <span class="px-was">$39</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p">$99&ndash;149 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p">From $250 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, branding and data source</span></td></tr>
+          <tr><td><a class="px-dash-link" href="pl-dashboard.html" target="_blank" rel="noopener">P&amp;L Dashboard: Financial Performance</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p" data-l="Template"><span class="px-now">$16.80</span> <span class="px-was">$24</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p" data-l="Template + setup">$49&ndash;79 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p" data-l="Custom version">From $150 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, branding and columns</span></td></tr>
+          <tr><td><a class="px-dash-link" href="revenue-dashboard.html" target="_blank" rel="noopener">Revenue Performance Dashboard</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p" data-l="Template"><span class="px-now">$20.30</span> <span class="px-was">$29</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p" data-l="Template + setup">$59&ndash;99 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p" data-l="Custom version">From $170 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, years and branding</span></td></tr>
+          <tr><td><a class="px-dash-link" href="ecommerce-dashboard.html" target="_blank" rel="noopener">E-commerce FP&amp;A Dashboard</a><span class="px-sub">Click above to see the Dashboard</span></td><td class="px-p" data-l="Template"><span class="px-now">$27.30</span> <span class="px-was">$39</span> <span class="px-off">Avail 30% discount</span></td><td class="px-p" data-l="Template + setup">$99&ndash;149 <span class="px-off">Avail 30% discount</span><span class="px-sub">We format and set up your data</span></td><td class="px-p" data-l="Custom version">From $250 <span class="px-off">Avail 30% discount</span><span class="px-sub">Your KPIs, branding and data source</span></td></tr>
         </tbody>
       </table>
       <p class="price-note">And many more dashboards as per your requirements.</p>
@@ -1126,6 +1126,19 @@ document.addEventListener("DOMContentLoaded", () => {
 .px-tpl-table{width:100%;table-layout:fixed}
 .px-tpl-table th,.px-tpl-table td{text-align:left;vertical-align:top}
 .px-tpl-table td.px-p{text-align:left;white-space:normal}
+.px-tpl-table .px-off{max-width:100%;white-space:normal;text-align:center}
+@media (max-width:760px){
+  .px-tpl-table,.px-tpl-table tbody,.px-tpl-table tr,.px-tpl-table td{display:block;width:100%}
+  .px-tpl-table{border:0}
+  .px-tpl-table thead{display:none}
+  .px-tpl-table tbody tr{border:1px solid var(--line);border-top:4px solid #6D28D9;border-radius:12px;margin:0 0 14px;overflow:hidden;background:var(--card)}
+  .px-tpl-table td{border:0;border-bottom:1px solid var(--line);padding:10px 14px}
+  .px-tpl-table td:last-child{border-bottom:0}
+  .px-tpl-table td:first-child{padding-top:12px}
+  .px-tpl-table td.px-p::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:#6D28D9;margin-bottom:3px}
+  [data-theme="dark"] .px-tpl-table td.px-p::before{color:#C4B5FD}
+  .px-tpl-table .px-off{margin:6px 0 0;display:inline-block}
+}
 .px-sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .px-dash-link{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 [data-theme="dark"] .px-dash-link{color:#5EEAD4}
