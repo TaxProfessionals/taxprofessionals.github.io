@@ -184,7 +184,10 @@ p{margin:0 0 1em}
 .brand span{color:var(--teal)}
 .brand-logo{display:flex;align-items:center;flex:none}.brand-logo img{display:block;height:58px;width:auto}
 @media (max-width:600px){.brand-logo img{height:48px}}
-.footer-logo{display:block;height:52px;width:auto;margin:0 0 12px}
+.footer-logo{display:block;height:52px;width:auto;margin:0}
+.contact-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14)}
+.contact .contact-foot p{margin:0;font-size:14px;color:#8FA3BC;text-align:left}
+@media (max-width:600px){.contact-foot{padding-bottom:110px}}
 .nav-links{display:flex;gap:24px}
 .nav-links a{color:#D7E2EF;text-decoration:none;font-size:15px}
 .nav-links a:hover{color:#fff}
@@ -200,7 +203,7 @@ p{margin:0 0 1em}
 .btn-ghost:hover{color:#fff;border-color:#fff}
 
 /* Hero */
-.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 60%,#0B5C66 100%);color:#fff;padding:110px 0 96px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 60%,#0B5C66 100%);color:#fff;padding:52px 0 40px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.35),transparent 70%);animation:float 9s ease-in-out infinite}
 .hero .eyebrow{color:#5EEAD4}
 .lead{font-size:20px;color:#D7E2EF;max-width:760px}
@@ -318,7 +321,8 @@ p{margin:0 0 1em}
 
 
 .float-wrap{position:fixed;right:20px;bottom:20px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.book-float{background:var(--fill-primary);color:var(--on-primary);border-radius:999px;padding:10px 16px;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.book-float{background:#14B8A6;color:#0B1F3A;font-weight:700;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.book-float:hover{background:#5EEAD4}
 .book-float:focus-visible{outline:3px solid #0D9488;outline-offset:3px}
 /* services: show 7 points, then See more */
 .service:not(.expanded) .svc-more{display:none!important}
@@ -1242,14 +1246,12 @@ document.addEventListener("DOMContentLoaded", () => {
       <a href="https://www.fiverr.com/actprofessional" target="_blank" rel="noopener" class="btn btn-ghost">Or order a gig on Fiverr</a>
     </div>
   </div>
+  <div class="container contact-foot">
+    <img class="footer-logo" src="logo.svg" alt="Act&amp;Tax Professionals" width="206" height="52">
+    <p>&copy; 2026 Act&amp;Tax Professionals. All rights reserved. Confidential, secure data handling.</p>
+  </div>
 </section>
 
-<footer class="site-footer">
-  <div class="container">
-    <img class="footer-logo" src="logo.svg" alt="Act&amp;Tax Professionals" width="206" height="52">
-    <span>&copy; 2026 Act&amp;Tax Professionals. All rights reserved. Confidential, secure data handling.</span>
-  </div>
-</footer>
 
 <div class="float-wrap">
   <div class="wa-panel" id="wa-panel" role="dialog" aria-modal="false" aria-labelledby="wa-panel-t" hidden>
