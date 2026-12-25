@@ -150,6 +150,30 @@ footer{text-align:center;color:var(--ink3);font-size:11.5px;padding:12px 0 24px}
   main{padding:0}
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* Excel support for dropped files: turns the first sheet into CSV text for the page's own reader */
+function isSheetFile(f){ return /\.(xlsx|xlsm|xls|ods)$/i.test(f.name || ''); }
+function sheetFileToCSV(file, dateMode){
+  return file.arrayBuffer().then(function(buf){
+    if (typeof XLSX === 'undefined') throw new Error('the Excel reader did not load. Check your connection and try again');
+    var wb = XLSX.read(buf, {type:'array', cellDates:true});
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true, blankrows:false});
+    var pad = function(n){ return String(n).padStart(2, '0'); };
+    var cell = function(v){
+      if (v instanceof Date) {
+        var d = new Date(v.getTime() + 12 * 3600e3);
+        v = d.getFullYear() + '-' + pad(d.getMonth() + 1) + (dateMode === 'month' ? '' : '-' + pad(d.getDate()));
+      }
+      var s = String(v == null ? '' : v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return rows.filter(function(r){ return r.some(function(v){ return String(v).trim() !== ''; }); })
+               .map(function(r){ return r.map(cell).join(','); }).join('\n');
+  });
+}
+</script>
 <!-- Free live template: upload limit of 501 data rows (the header row is not counted) -->
 <style>
 .rl-back{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,31,58,.62)}
@@ -196,7 +220,7 @@ function showRowLimit(rows, dashName){
 </script>
 </head>
 <body>
-<div class="drop" id="drop">Drop a CSV to load it</div>
+<div class="drop" id="drop">Drop a CSV or Excel file to load it</div>
 
 <header>
   <div class="brand">
@@ -207,7 +231,7 @@ function showRowLimit(rows, dashName){
     </div>
   </div>
   <div class="hdr-actions">
-    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <input type="file" id="file" accept=".csv,text/csv,.xlsx,.xlsm,.xls,.ods" hidden>
     <button class="btn icon" id="themeBtn" title="Toggle light / dark theme">◐</button>
   </div>
 </header>
@@ -715,7 +739,7 @@ function parseText(text,name){
     error:e=>msg('<b>Parse error:</b> '+esc(e.message),'err')
   });
 }
-function readFile(f){if(!f)return;S.lastFile=f;const r=new FileReader();r.onload=e=>parseText(e.target.result,f.name);r.readAsText(f)}
+function readFile(f){if(!f)return;S.lastFile=f;if(isSheetFile(f)){sheetFileToCSV(f,'month').then(t=>parseText(t,f.name)).catch(e=>msg('<b>Could not read '+esc(f.name)+':</b> '+esc(e.message||e),'err'));return}const r=new FileReader();r.onload=e=>parseText(e.target.result,f.name);r.readAsText(f)}
 const fileIn=$('file');
 fileIn.onchange=e=>{readFile(e.target.files[0]);fileIn.value=''};
 function loadSample(){parseText($('sampleCsv').textContent.trim(),'embedded sample')}

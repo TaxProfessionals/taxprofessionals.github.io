@@ -187,6 +187,30 @@ td.empty{text-align:center;color:var(--muted);padding:24px}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* Excel support for dropped files: turns the first sheet into CSV text for the page's own reader */
+function isSheetFile(f){ return /\.(xlsx|xlsm|xls|ods)$/i.test(f.name || ''); }
+function sheetFileToCSV(file, dateMode){
+  return file.arrayBuffer().then(function(buf){
+    if (typeof XLSX === 'undefined') throw new Error('the Excel reader did not load. Check your connection and try again');
+    var wb = XLSX.read(buf, {type:'array', cellDates:true});
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true, blankrows:false});
+    var pad = function(n){ return String(n).padStart(2, '0'); };
+    var cell = function(v){
+      if (v instanceof Date) {
+        var d = new Date(v.getTime() + 12 * 3600e3);
+        v = d.getFullYear() + '-' + pad(d.getMonth() + 1) + (dateMode === 'month' ? '' : '-' + pad(d.getDate()));
+      }
+      var s = String(v == null ? '' : v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return rows.filter(function(r){ return r.some(function(v){ return String(v).trim() !== ''; }); })
+               .map(function(r){ return r.map(cell).join(','); }).join('\n');
+  });
+}
+</script>
 <!-- Free live template: upload limit of 501 data rows (the header row is not counted) -->
 <style>
 .rl-back{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,31,58,.62)}
@@ -245,7 +269,7 @@ function showRowLimit(rows, dashName){
   <div class="toolbar">
     <button class="btn icon" id="themeBtn" type="button" aria-label="Toggle theme">◐ Auto</button>
     <button class="btn" id="resetBtn" type="button">Reset filters</button>
-    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+    <input type="file" id="fileInput" accept=".csv,text/csv,.xlsx,.xlsm,.xls,.ods" hidden>
   </div>
   <div class="settings">
     <label>Country <select id="country" aria-label="Country"></select></label>
@@ -509,6 +533,7 @@ function showRowLimit(rows, dashName){
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="drop" style="display:none;position:fixed;inset:0;z-index:99;align-items:center;justify-content:center;background:rgba(15,23,42,.82);color:#fff;font:600 22px system-ui,sans-serif;border:4px dashed rgba(255,255,255,.6)">Drop a CSV or Excel file to load it</div>
 
 <script>
 /* Dataset layer. DATA is rebuilt whenever a CSV is uploaded or the sample is restored. */
@@ -1950,22 +1975,37 @@ function setupForData() {
   renderAll();
 }
 
+function loadUploadedText(text, file) {
+  try {
+    const dataRows = Math.max(0, parseCSV(text).length - 1);
+    if (dataRows > FREE_ROW_LIMIT) { showRowLimit(dataRows, 'E-commerce FP&A Dashboard'); return; }
+    const input = buildInputFromCSV(text);
+    loadDataset(input);
+    toast(`Loaded ${input.orders.length.toLocaleString("en-US")} orders from ${file.name}` + (input.skipped ? ` · ${input.skipped} rows skipped` : ""));
+  } catch (err) {
+    toast(err.message || "The file could not be read.");
+  }
+}
 function uploadFile(file) {
+  if (!file) return;
+  if (isSheetFile(file)) {
+    sheetFileToCSV(file, "day").then((t) => loadUploadedText(t, file)).catch((e) => toast("Could not read " + file.name + ": " + (e.message || e)));
+    return;
+  }
   const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const dataRows = Math.max(0, parseCSV(String(reader.result)).length - 1);
-      if (dataRows > FREE_ROW_LIMIT) { showRowLimit(dataRows, 'E-commerce FP&A Dashboard'); return; }
-      const input = buildInputFromCSV(String(reader.result));
-      loadDataset(input);
-      toast(`Loaded ${input.orders.length.toLocaleString("en-US")} orders from ${file.name}` + (input.skipped ? ` · ${input.skipped} rows skipped` : ""));
-    } catch (err) {
-      toast(err.message || "The file could not be read.");
-    }
-  };
+  reader.onload = () => loadUploadedText(String(reader.result), file);
   reader.onerror = () => toast("The file could not be read.");
   reader.readAsText(file);
 }
+/* Drag and drop a CSV or Excel file anywhere on the page */
+(function () {
+  let depth = 0;
+  const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+  window.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; $("drop").style.display = "flex"; });
+  window.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; if (--depth <= 0) { depth = 0; $("drop").style.display = "none"; } });
+  window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; $("drop").style.display = "none"; uploadFile(e.dataTransfer.files[0]); });
+})();
 
 function exportCSV() {
   const btn = document.querySelector(`#view-${VIEW} [data-copy]`);
