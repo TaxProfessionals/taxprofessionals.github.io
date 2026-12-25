@@ -10,6 +10,8 @@
 <meta property="og:title" content="Act&amp;Tax Professionals | Accounting, Tax, Excel &amp; AI Automation">
 <meta property="og:description" content="Accounting and bookkeeping for UK, US and Pakistan clients, UK and Pakistan tax, company formation, outsourced accounting, Excel and Google Sheets automation, financial dashboards, ERP integration and AI-assisted finance.">
 <meta property="og:url" content="https://taxprofessionals.github.io/">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:image" content="https://taxprofessionals.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -180,6 +182,9 @@ p{margin:0 0 1em}
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
 .brand{color:#fff;font-weight:800;text-decoration:none;font-size:18px}
 .brand span{color:var(--teal)}
+.brand-logo{display:flex;align-items:center;flex:none}.brand-logo img{display:block;height:58px;width:auto}
+@media (max-width:600px){.brand-logo img{height:48px}}
+.footer-logo{display:block;height:52px;width:auto;margin:0 0 12px}
 .nav-links{display:flex;gap:24px}
 .nav-links a{color:#D7E2EF;text-decoration:none;font-size:15px}
 .nav-links a:hover{color:#fff}
@@ -558,7 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <header class="site-header">
   <div class="container nav">
-    <a href="#top" class="brand">Act&amp;Tax <span>Professionals</span></a>
+    <a href="#top" class="brand brand-logo" aria-label="Act&amp;Tax Professionals, back to top"><img src="logo.svg" alt="Act&amp;Tax Professionals" width="238" height="60"></a>
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
     <nav class="nav-links">
       <a href="#about">About</a>
@@ -949,7 +954,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <p class="section-intro">Drag the slider to see what we do with a raw export: dates fixed, duplicates removed, errors corrected, and the numbers turned into a dashboard.</p>
     <div class="ba reveal" id="ba" style="--p:50%">
       <div class="ba-layer ba-before" aria-hidden="true">
-        <span class="ba-tag">Before: raw P&amp;L export</span>
+        <span class="ba-tag">Before: a messy client export (errors shown on purpose)</span>
         <table class="ba-sheet">
           <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th class="ba-n">F</th><th class="ba-n">G</th></tr></thead>
           <tbody>
@@ -971,6 +976,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <tr><th>16</th><td></td><td></td><td><b>TOTAL</b></td><td class="ba-e">#REF!</td><td class="ba-e">#REF!</td><td class="ba-n"></td><td class="ba-n"></td></tr>
           </tbody>
         </table>
+        <div class="ba-legend"><span class="lg lg-e">#REF! #N/A #VALUE! broken formulas</span><span class="lg lg-w">Mixed dates, names and number formats</span><span class="lg lg-d">Duplicate row</span><span class="lg">Blank row</span></div>
       </div>
       <div class="ba-layer ba-after">
         <span class="ba-tag ba-tag-r">After: P&amp;L Dashboard</span>
@@ -980,7 +986,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <input type="range" id="ba-range" class="ba-range" min="0" max="100" value="50">
       <div class="ba-handle" aria-hidden="true"><span>&#8249;&#8250;</span></div>
     </div>
-    <p class="ba-cap">Right side: our P&amp;L Dashboard template, shown with sample data. <a href="pl-dashboard.html" target="_blank" rel="noopener">Open the full interactive dashboard</a>.</p>
+    <p class="ba-cap">Left side: a typical raw export with the problems we fix, marked in colour. Right side: our P&amp;L Dashboard template, shown with sample data. <a href="pl-dashboard.html" target="_blank" rel="noopener">Open the full interactive dashboard</a>.</p>
     <div class="ba-btns">
       <button type="button" class="svc-tab" data-ba="100">Show before</button>
       <button type="button" class="svc-tab" data-ba="50">Half and half</button>
@@ -1240,6 +1246,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <footer class="site-footer">
   <div class="container">
+    <img class="footer-logo" src="logo.svg" alt="Act&amp;Tax Professionals" width="206" height="52">
     <span>&copy; 2026 Act&amp;Tax Professionals. All rights reserved. Confidential, secure data handling.</span>
   </div>
 </footer>
@@ -1560,16 +1567,21 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:inherit}
 @media (max-width:640px){.qz{padding:20px 16px 18px}.qz-opts{grid-template-columns:1fr}.qz-acts .btn{flex:1 1 100%;text-align:center}}
 
 /* before / after */
-.ba{position:relative;width:100%;max-width:980px;aspect-ratio:1320/1012;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;background:#fff}
+.ba{position:relative;width:100%;max-width:820px;margin-inline:auto;aspect-ratio:1320/1012;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;background:#fff}
 .ba-layer{position:absolute;inset:0;overflow:hidden}
 .ba-before{background:#fff;color:#1f2937;padding:42px 14px 14px;display:flex;flex-direction:column}
 .ba-after{background:#F3F5F9;clip-path:inset(0 0 0 var(--p))}
 .ba-img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;pointer-events:none;-webkit-user-drag:none}
-.ba-cap{margin:12px 0 0;font-size:14px;color:var(--muted);text-align:left}
+.ba-cap{max-width:820px;margin:12px auto 0;font-size:14px;color:var(--muted);text-align:left}
 [data-theme="dark"] .ba-cap a{color:#5EEAD4}
 .ba-tag{position:absolute;top:10px;left:12px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#FEE2E2;color:#991B1B;z-index:2}
 .ba-tag-r{left:auto;right:12px;top:auto;bottom:10px;background:var(--teal);color:var(--navy)}
-.ba-sheet{border-collapse:collapse;font-family:Consolas,"Courier New",monospace;font-size:13px;width:100%;height:100%;table-layout:fixed}
+.ba-sheet{border-collapse:collapse;font-family:Consolas,"Courier New",monospace;font-size:12px;width:100%;height:auto;flex:1;table-layout:fixed}
+.ba-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px;font:600 12px/1.3 system-ui,sans-serif;color:#374151}
+.lg{padding:3px 8px;border-radius:6px;border:1px solid #E5E7EB;background:#F9FAFB}
+.lg-e{background:#FEE2E2;border-color:#FECACA;color:#B91C1C}
+.lg-w{background:#FEF9C3;border-color:#FDE68A;color:#854D0E}
+.lg-d{background:#FFE4E6;border-color:#FECDD3;color:#9F1239;text-decoration:line-through}
 .ba-sheet th,.ba-sheet td{border:1px solid #D1D5DB;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .ba-sheet thead th,.ba-sheet tbody th{background:#F3F4F6;color:#6B7280;font-weight:600;text-align:center}
 .ba-sheet thead th:first-child,.ba-sheet tbody th{width:30px}
@@ -1581,11 +1593,12 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:inherit}
 .ba-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .ba-range:focus-visible~.ba-handle span{outline:3px solid #fff;outline-offset:2px}
 .ba-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ba-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ba-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:820px;margin:16px auto 0}
 .ba-btns .btn{margin-left:auto}
 @media (max-width:640px){
   .ba-before{padding:30px 4px 4px}
   .ba-sheet{font-size:8.5px;height:auto}
+  .ba-legend{display:none}
   .ba-sheet th,.ba-sheet td{padding:2px 2px}
   .ba-sheet thead th:first-child,.ba-sheet tbody th{width:16px}
   .ba-n{display:none}
