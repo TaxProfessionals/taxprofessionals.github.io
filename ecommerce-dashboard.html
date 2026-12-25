@@ -187,6 +187,50 @@ td.empty{text-align:center;color:var(--muted);padding:24px}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- Free live template: upload limit of 501 data rows (the header row is not counted) -->
+<style>
+.rl-back{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,31,58,.62)}
+.rl-box{width:100%;max-width:470px;background:#fff;color:#0B1F3A;border-radius:14px;border-top:5px solid #14B8A6;box-shadow:0 22px 60px rgba(0,0,0,.32);padding:22px 22px 20px;font:15px/1.55 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left}
+.rl-box h3{margin:0 0 10px;font-size:19px;line-height:1.25;color:#0B1F3A}
+.rl-box p{margin:0 0 10px;color:#33475E}
+.rl-box p b{color:#0B1F3A}
+.rl-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.rl-acts a,.rl-acts button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font:600 14px 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;cursor:pointer}
+.rl-acts a:focus-visible,.rl-acts button:focus-visible{outline:3px solid #14B8A6;outline-offset:2px}
+.rl-wa{background:#1FAF55;color:#fff}
+.rl-wa:hover{background:#1A9A4B}
+.rl-pr{background:#0B1F3A;color:#fff}
+.rl-pr:hover{background:#12325A}
+.rl-x{background:#fff;color:#33475E;border-color:#D5DDE8!important}
+.rl-x:hover{background:#F6F8FB}
+</style>
+<script>
+var FREE_ROW_LIMIT = 501;
+function showRowLimit(rows, dashName){
+  var old = document.getElementById('rlBack'); if (old) old.remove();
+  var n = Number(rows).toLocaleString('en-US');
+  var wa = 'https://wa.me/923315430149?text=' + encodeURIComponent('Hello Act&Tax Professionals, I tried the free live ' + dashName + ' with a file of ' + n + ' rows. I would like the full version for my data.');
+  var d = document.createElement('div');
+  d.className = 'rl-back'; d.id = 'rlBack';
+  d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'rlTitle');
+  d.innerHTML = '<div class="rl-box">'
+    + '<h3 id="rlTitle">This file is larger than the free template allows</h3>'
+    + '<p>The free live template accepts up to <b>501 rows</b> of data. Your file has <b>' + n + ' rows</b>, so it was not uploaded and the dashboard still shows the data it had.</p>'
+    + '<p>For larger data, get the full version of this dashboard. Contact us on WhatsApp at <b>+92 331 5430149</b> or see our pricing.</p>'
+    + '<div class="rl-acts">'
+    + '<a class="rl-wa" href="' + wa + '" target="_blank" rel="noopener">Chat on WhatsApp</a>'
+    + '<a class="rl-pr" href="https://taxprofessionals.github.io/#pricing" target="_blank" rel="noopener">View pricing</a>'
+    + '<button type="button" class="rl-x">Close</button>'
+    + '</div></div>';
+  function close(){ d.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e){ if (e.key === 'Escape') close(); }
+  d.addEventListener('click', function(e){ if (e.target === d) close(); });
+  d.querySelector('.rl-x').addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(d);
+  d.querySelector('.rl-wa').focus();
+}
+</script>
 </head>
 <body>
 
@@ -1910,6 +1954,8 @@ function uploadFile(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
+      const dataRows = Math.max(0, parseCSV(String(reader.result)).length - 1);
+      if (dataRows > FREE_ROW_LIMIT) { showRowLimit(dataRows, 'E-commerce FP&A Dashboard'); return; }
       const input = buildInputFromCSV(String(reader.result));
       loadDataset(input);
       toast(`Loaded ${input.orders.length.toLocaleString("en-US")} orders from ${file.name}` + (input.skipped ? ` · ${input.skipped} rows skipped` : ""));
