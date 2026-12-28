@@ -229,6 +229,12 @@ p{margin:0 0 1em}
 .hd-bar span{font-size:11px;color:#B9C7D9;margin-top:4px;line-height:1}
 .hd-bar.sel i,.hd-bar:hover i{background:linear-gradient(180deg,#FDBA74,#F97316)}
 .hd-link{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:#5EEAD4}
+.hd-vid{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(20,184,166,.14);border:1px solid rgba(94,234,212,.35);color:#fff;text-decoration:none;transition:background .2s,border-color .2s}
+.hd-vid:hover{background:rgba(20,184,166,.26);border-color:#5EEAD4}
+.hd-vid:focus-visible{outline:2px solid #5EEAD4;outline-offset:2px}
+.hd-play{flex:none;width:42px;height:30px;border-radius:8px;background:#FF0033;display:grid;place-items:center;box-shadow:0 4px 12px rgba(255,0,51,.3)}
+.hd-vid b{display:block;font-size:14px;line-height:1.3}
+.hd-vid small{display:block;font-size:13px;color:#B9C7D9;line-height:1.35}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:32px}}
 @media (prefers-reduced-motion:reduce){.hd-bar i{transition:none}}
 .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 0}
@@ -612,6 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="hd-tip" id="hd-tip" aria-live="polite">&nbsp;</p>
         <div class="hd-bars" id="hd-bars"></div>
         <a class="hd-link" href="pl-dashboard.html" target="_blank" rel="noopener">Open the full interactive dashboard &rarr;</a>
+        <a class="hd-vid" href="https://youtu.be/CIqMh0O8fzI" target="_blank" rel="noopener"><span class="hd-play" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M0 0l14 8-14 8z" fill="#fff"/></svg></span><span><b>Watch the video</b><small>See how to fully use our free dashboards</small></span></a>
       </aside>
     </div>
     <div class="stats">
